@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexusWealth — Dashboard Keuangan Pribadi</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-base: #070b14;
@@ -17,14 +18,9 @@
       --accent-utang-glow: rgba(244, 63, 94, 0.25);
       --accent-net: #38bdf8;
       --accent-net-glow: rgba(56, 189, 248, 0.28);
-      --accent-btn: #2563eb;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -40,10 +36,7 @@
       min-height: 100vh;
     }
 
-    header, main {
-      max-width: 880px;
-      margin: 0 auto;
-    }
+    header, main { max-width: 880px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -54,24 +47,15 @@
       margin-bottom: 28px;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-
     .brand h1 {
       font-size: 1.85rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
       background: linear-gradient(90deg, #f8fafc, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .brand p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
+    .brand p { color: var(--text-muted); font-size: 0.92rem; }
 
     .header-actions {
       display: flex;
@@ -91,7 +75,6 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
 
     .status-dot {
@@ -102,7 +85,6 @@
       box-shadow: 0 0 10px #10b981;
     }
 
-    /* 3 Kartu Ringkasan */
     #ringkasan {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -113,45 +95,29 @@
     .card-stat {
       background: var(--bg-surface);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-glass);
       border-radius: 16px;
       padding: 22px;
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card-stat:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.16);
     }
 
     .card-stat::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 2px;
     }
 
-    .card-aset::before {
-      background: linear-gradient(90deg, transparent, var(--accent-aset), transparent);
-    }
-    .card-utang::before {
-      background: linear-gradient(90deg, transparent, var(--accent-utang), transparent);
-    }
-    .card-net::before {
-      background: linear-gradient(90deg, transparent, var(--accent-net), transparent);
-    }
+    .card-aset::before { background: linear-gradient(90deg, transparent, var(--accent-aset), transparent); }
+    .card-utang::before { background: linear-gradient(90deg, transparent, var(--accent-utang), transparent); }
+    .card-net::before { background: linear-gradient(90deg, transparent, var(--accent-net), transparent); }
 
     .card-stat h3 {
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
-      font-weight: 600;
       margin-bottom: 10px;
     }
 
@@ -159,31 +125,22 @@
       font-size: 1.55rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
     }
 
     #total-aset { color: #6ee7b7; text-shadow: 0 0 20px var(--accent-aset-glow); }
     #total-utang { color: #fda4af; text-shadow: 0 0 20px var(--accent-utang-glow); }
     #kekayaan-bersih { color: #7dd3fc; text-shadow: 0 0 20px var(--accent-net-glow); }
 
-    /* Panel Glass */
     .panel {
       background: var(--bg-surface);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-glass);
       border-radius: 16px;
       padding: 24px;
       margin-bottom: 20px;
     }
 
-    h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #e2e8f0;
-      letter-spacing: -0.01em;
-    }
+    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 16px; color: #e2e8f0; }
 
     #form-akun {
       display: grid;
@@ -191,10 +148,15 @@
       gap: 12px;
     }
 
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
     @media (max-width: 680px) {
-      #form-akun {
-        grid-template-columns: 1fr;
-      }
+      #form-akun, .auth-grid { grid-template-columns: 1fr; }
     }
 
     input, select {
@@ -204,11 +166,6 @@
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 0.92rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input::placeholder {
-      color: #64748b;
     }
 
     input:focus, select:focus {
@@ -217,10 +174,7 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
-    select option {
-      background: #0f172a;
-      color: var(--text-primary);
-    }
+    select option { background: #0f172a; color: var(--text-primary); }
 
     button {
       border: none;
@@ -228,6 +182,7 @@
       font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
+      padding: 10px 16px;
       transition: all 0.2s ease;
     }
 
@@ -239,29 +194,18 @@
       font-size: 0.8rem;
     }
 
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    #btn-simpan {
+    #btn-simpan, #btn-login {
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
       color: #ffffff;
-      padding: 11px 22px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
 
-    #btn-simpan:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
+    #btn-daftar {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    /* Daftar Akun */
-    #daftar-akun {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    #daftar-akun { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
     .item-akun {
       display: flex;
@@ -273,32 +217,12 @@
       background: rgba(15, 23, 42, 0.5);
       border: 1px solid rgba(255, 255, 255, 0.05);
       border-radius: 12px;
-      transition: background 0.2s, border-color 0.2s;
     }
 
-    .item-akun:hover {
-      background: rgba(30, 41, 59, 0.65);
-      border-color: rgba(255, 255, 255, 0.12);
-    }
-
-    .meta-akun {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .meta-akun strong {
-      font-size: 1rem;
-      color: #f8fafc;
-    }
-
+    .meta-akun { display: flex; flex-direction: column; gap: 4px; }
     .kategori-badge {
-      display: inline-block;
       width: fit-content;
       font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: #93c5fd;
       background: rgba(59, 130, 246, 0.12);
       border: 1px solid rgba(59, 130, 246, 0.2);
@@ -306,21 +230,9 @@
       border-radius: 6px;
     }
 
-    .aksi-akun {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .saldo-aset, .saldo-utang {
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      font-size: 1rem;
-      margin-right: 4px;
-    }
-
-    .saldo-aset { color: #34d399; }
-    .saldo-utang { color: #fb7185; }
+    .aksi-akun { display: flex; align-items: center; gap: 10px; }
+    .saldo-aset { color: #34d399; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .btn-edit {
       background: rgba(56, 189, 248, 0.12);
@@ -328,10 +240,6 @@
       border: 1px solid rgba(56, 189, 248, 0.25);
       padding: 6px 12px;
       font-size: 0.8rem;
-    }
-
-    .btn-edit:hover {
-      background: rgba(56, 189, 248, 0.25);
     }
 
     .btn-hapus {
@@ -342,74 +250,96 @@
       font-size: 0.8rem;
     }
 
-    .btn-hapus:hover {
-      background: rgba(244, 63, 94, 0.25);
-    }
+    .hidden { display: none; }
+    .info-kecil { color: var(--text-muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>Dashboard Keuangan</h1>
-      <p>Pantau aset, portofolio, dan utang piutang secara real-time</p>
+      <p id="info-user">Sinkronisasi awan aktif</p>
     </div>
     <div class="header-actions">
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span>Tersimpan Lokal</span>
+        <span id="label-status">Cloud Supabase</span>
       </div>
       <button type="button" id="btn-export" class="btn-ghost">Unduh Data</button>
       <button type="button" id="btn-import" class="btn-ghost">Unggah Data</button>
+      <button type="button" id="btn-logout" class="btn-ghost hidden">Keluar</button>
       <input type="file" id="input-import" accept="application/json,.json" hidden />
     </div>
   </header>
 
   <main>
-    <!-- 3 Kartu Ringkasan -->
-    <section id="ringkasan">
-      <div class="card-stat card-aset">
-        <h3>Total Aset</h3>
-        <p id="total-aset">Rp 0</p>
+    <section class="panel" id="auth-section">
+      <h2>Masuk atau Buat Akun Keuangan</h2>
+      <p class="info-kecil">Gunakan email & password pribadi agar saldo kamu aman dan otomatis sama di HP & laptop.</p>
+      <div class="auth-grid">
+        <input type="email" id="email-input" placeholder="Email kamu" />
+        <input type="password" id="password-input" placeholder="Password (min. 6 karakter)" />
+        <button type="button" id="btn-login">Masuk</button>
+        <button type="button" id="btn-daftar">Daftar</button>
       </div>
-      <div class="card-stat card-utang">
-        <h3>Total Utang</h3>
-        <p id="total-utang">Rp 0</p>
-      </div>
-      <div class="card-stat card-net">
-        <h3>Kekayaan Bersih</h3>
-        <p id="kekayaan-bersih">Rp 0</p>
-      </div>
+      <p class="info-kecil" id="auth-pesan" style="margin-top:10px;"></p>
     </section>
 
-    <!-- Form Tambah Data -->
-    <section class="panel">
-      <h2>Tambah / Catat Akun</h2>
-      <form id="form-akun">
-        <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, Bibit, GoPay)" required />
+    <div id="app-section" class="hidden">
+      <section id="ringkasan">
+        <div class="card-stat card-aset">
+          <h3>Total Aset</h3>
+          <p id="total-aset">Rp 0</p>
+        </div>
+        <div class="card-stat card-utang">
+          <h3>Total Utang</h3>
+          <p id="total-utang">Rp 0</p>
+        </div>
+        <div class="card-stat card-net">
+          <h3>Kekayaan Bersih</h3>
+          <p id="kekayaan-bersih">Rp 0</p>
+        </div>
+      </section>
 
-        <select id="kategori-akun">
-          <option value="Bank Komersial">Bank Komersial</option>
-          <option value="Bank Digital">Bank Digital</option>
-          <option value="E-Wallet">E-Wallet</option>
-          <option value="Saham">Portofolio Saham</option>
-          <option value="Piutang">Piutang</option>
-          <option value="Utang">Utang</option>
-        </select>
+      <section class="panel">
+        <h2>Tambah / Catat Akun</h2>
+        <form id="form-akun">
+          <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, Bibit, GoPay)" required />
+          <select id="kategori-akun">
+            <option value="Bank Komersial">Bank Komersial</option>
+            <option value="Bank Digital">Bank Digital</option>
+            <option value="E-Wallet">E-Wallet</option>
+            <option value="Saham">Portofolio Saham</option>
+            <option value="Piutang">Piutang</option>
+            <option value="Utang">Utang</option>
+          </select>
+          <input type="number" id="saldo-akun" placeholder="Jumlah (Rp)" min="0" step="any" required />
+          <button id="btn-simpan" type="submit">Simpan</button>
+        </form>
+      </section>
 
-        <input type="number" id="saldo-akun" placeholder="Jumlah (Rp)" min="0" step="any" required />
-        <button id="btn-simpan" type="submit">Simpan</button>
-      </form>
-    </section>
-
-    <!-- Daftar Akun -->
-    <section class="panel">
-      <h2>Daftar Akun & Saldo</h2>
-      <ul id="daftar-akun"></ul>
-    </section>
+      <section class="panel">
+        <h2>Daftar Akun & Saldo</h2>
+        <ul id="daftar-akun"></ul>
+      </section>
+    </div>
   </main>
 
   <script>
-    const STORAGE_KEY = 'data_keuangan_pribadi_v1';
+    const SUPABASE_URL = 'https://lkbvfdjbtpowzqcsgzzf.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sPYcWGFOkl4mpTx-fOqYFA_UsJctioj';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const authSection = document.getElementById('auth-section');
+    const appSection = document.getElementById('app-section');
+    const emailInput = document.getElementById('email-input');
+    const passwordInput = document.getElementById('password-input');
+    const authPesan = document.getElementById('auth-pesan');
+    const infoUser = document.getElementById('info-user');
+    const btnLogin = document.getElementById('btn-login');
+    const btnDaftar = document.getElementById('btn-daftar');
+    const btnLogout = document.getElementById('btn-logout');
 
     const form = document.getElementById('form-akun');
     const namaInput = document.getElementById('nama-akun');
@@ -423,33 +353,18 @@
     const btnImport = document.getElementById('btn-import');
     const inputImport = document.getElementById('input-import');
 
-    let akunList = muatData();
-
-    function muatData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function simpanData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(akunList));
-    }
+    let akunList = [];
+    let currentUser = null;
 
     function formatRupiah(angka) {
       return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0
+        style: 'currency', currency: 'IDR', maximumFractionDigits: 0
       }).format(angka);
     }
 
     function render() {
       let totalAset = 0;
       let totalUtang = 0;
-
       daftarEl.innerHTML = '';
 
       if (akunList.length === 0) {
@@ -458,11 +373,8 @@
 
       akunList.forEach((item) => {
         const isUtang = item.kategori === 'Utang';
-        if (isUtang) {
-          totalUtang += item.saldo;
-        } else {
-          totalAset += item.saldo;
-        }
+        if (isUtang) totalUtang += Number(item.saldo);
+        else totalAset += Number(item.saldo);
 
         const li = document.createElement('li');
         li.className = 'item-akun';
@@ -480,93 +392,79 @@
         daftarEl.appendChild(li);
       });
 
-      const kekayaanBersih = totalAset - totalUtang;
       totalAsetEl.textContent = formatRupiah(totalAset);
       totalUtangEl.textContent = formatRupiah(totalUtang);
-      kekayaanBersihEl.textContent = formatRupiah(kekayaanBersih);
+      kekayaanBersihEl.textContent = formatRupiah(totalAset - totalUtang);
     }
 
-    btnExport.addEventListener('click', () => {
-      const isi = JSON.stringify(akunList, null, 2);
-      const blob = new Blob([isi], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      const tanggal = new Date().toISOString().slice(0, 10);
-      link.href = url;
-      link.download = `cadangan-keuangan-${tanggal}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+    async function muatAkun() {
+      const { data, error } = await db
+        .from('akun_keuangan')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        alert('Gagal memuat data: ' + error.message);
+        return;
+      }
+      akunList = data || [];
+      render();
+    }
+
+    btnDaftar.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      authPesan.textContent = 'Mendaftarkan akun...';
+
+      const { error } = await db.auth.signUp({ email, password });
+      if (error) {
+        authPesan.textContent = 'Gagal daftar: ' + error.message;
+      } else {
+        authPesan.textContent = 'Berhasil! Cek email jika perlu konfirmasi, lalu klik Masuk.';
+      }
     });
 
-    btnImport.addEventListener('click', () => {
-      inputImport.click();
+    btnLogin.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      authPesan.textContent = 'Sedang masuk...';
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        authPesan.textContent = 'Gagal masuk: ' + error.message;
+      } else {
+        authPesan.textContent = '';
+      }
     });
 
-    inputImport.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result));
-          if (!Array.isArray(data)) {
-            alert('Format file cadangan tidak sesuai.');
-            return;
-          }
-          const valid = data.every(
-            (item) =>
-              item &&
-              typeof item.nama === 'string' &&
-              typeof item.kategori === 'string' &&
-              typeof item.saldo === 'number' &&
-              !Number.isNaN(item.saldo)
-          );
-          if (!valid) {
-            alert('Isi file cadangan tidak valid.');
-            return;
-          }
-          akunList = data.map((item, idx) => ({
-            id: typeof item.id === 'number' ? item.id : Date.now() + idx,
-            nama: item.nama,
-            kategori: item.kategori,
-            saldo: item.saldo
-          }));
-          simpanData();
-          render();
-          alert('Data berhasil dimuat ulang.');
-        } catch {
-          alert('Gagal membaca file cadangan.');
-        } finally {
-          inputImport.value = '';
-        }
-      };
-      reader.readAsText(file);
+    btnLogout.addEventListener('click', async () => {
+      await db.auth.signOut();
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!currentUser) return;
 
       const nama = namaInput.value.trim();
       const kategori = kategoriInput.value;
       const saldo = Number(saldoInput.value);
-
       if (!nama || Number.isNaN(saldo) || saldo < 0) return;
 
-      akunList.push({
-        id: Date.now(),
-        nama,
-        kategori,
-        saldo
+      const { error } = await db.from('akun_keuangan').insert({
+        nama, kategori, saldo, user_id: currentUser.id
       });
 
-      simpanData();
-      render();
+      if (error) {
+        alert('Gagal menyimpan: ' + error.message);
+        return;
+      }
+
       form.reset();
       namaInput.focus();
+      await muatAkun();
     });
 
-    daftarEl.addEventListener('click', (e) => {
+    daftarEl.addEventListener('click', async (e) => {
       const btnEdit = e.target.closest('.btn-edit');
       if (btnEdit) {
         const id = Number(btnEdit.dataset.id);
@@ -575,29 +473,88 @@
 
         const inputBaru = prompt(`Update saldo untuk ${item.nama}:`, item.saldo);
         if (inputBaru === null) return;
-
         const saldoBaru = Number(inputBaru);
         if (Number.isNaN(saldoBaru) || saldoBaru < 0) {
           alert('Masukkan angka saldo yang valid.');
           return;
         }
 
-        item.saldo = saldoBaru;
-        simpanData();
-        render();
+        const { error } = await db
+          .from('akun_keuangan')
+          .update({ saldo: saldoBaru })
+          .eq('id', id);
+
+        if (error) alert('Gagal update: ' + error.message);
+        else await muatAkun();
         return;
       }
 
       const btnHapus = e.target.closest('.btn-hapus');
       if (btnHapus) {
         const id = Number(btnHapus.dataset.id);
-        akunList = akunList.filter((item) => item.id !== id);
-        simpanData();
-        render();
+        const { error } = await db.from('akun_keuangan').delete().eq('id', id);
+        if (error) alert('Gagal hapus: ' + error.message);
+        else await muatAkun();
       }
     });
 
-    render();
+    btnExport.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(akunList, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `cadangan-keuangan-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnImport.addEventListener('click', () => inputImport.click());
+    inputImport.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!Array.isArray(data)) return alert('Format file tidak sesuai.');
+          const rows = data.map((item) => ({
+            nama: String(item.nama),
+            kategori: String(item.kategori),
+            saldo: Number(item.saldo) || 0,
+            user_id: currentUser.id
+          }));
+          const { error } = await db.from('akun_keuangan').insert(rows);
+          if (error) alert('Gagal impor: ' + error.message);
+          else {
+            await muatAkun();
+            alert('Data cadangan berhasil dimasukkan ke Supabase.');
+          }
+        } catch {
+          alert('Gagal membaca file.');
+        } finally {
+          inputImport.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    db.auth.onAuthStateChange(async (_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        authSection.classList.add('hidden');
+        appSection.classList.remove('hidden');
+        btnLogout.classList.remove('hidden');
+        infoUser.textContent = `Login sebagai ${currentUser.email}`;
+        await muatAkun();
+      } else {
+        authSection.classList.remove('hidden');
+        appSection.classList.add('hidden');
+        btnLogout.classList.add('hidden');
+        infoUser.textContent = 'Silakan masuk untuk menyinkronkan data';
+        akunList = [];
+        render();
+      }
+    });
   </script>
 </body>
 </html>
