@@ -44,7 +44,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .brand h1 {
@@ -85,7 +85,30 @@
       box-shadow: 0 0 10px #10b981;
     }
 
-    #ringkasan {
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border-glass);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 18px;
@@ -130,6 +153,9 @@
     #total-aset { color: #6ee7b7; text-shadow: 0 0 20px var(--accent-aset-glow); }
     #total-utang { color: #fda4af; text-shadow: 0 0 20px var(--accent-utang-glow); }
     #kekayaan-bersih { color: #7dd3fc; text-shadow: 0 0 20px var(--accent-net-glow); }
+    #keluar-hari-ini { color: #fda4af; }
+    #keluar-bulan-ini { color: #fde68a; }
+    #rata-hari-ini { color: #7dd3fc; }
 
     .panel {
       background: var(--bg-surface);
@@ -148,6 +174,12 @@
       gap: 12px;
     }
 
+    #form-pengeluaran {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr 1fr 1fr auto;
+      gap: 12px;
+    }
+
     .auth-grid {
       display: grid;
       grid-template-columns: 1fr 1fr auto auto;
@@ -155,8 +187,8 @@
       margin-top: 10px;
     }
 
-    @media (max-width: 680px) {
-      #form-akun, .auth-grid { grid-template-columns: 1fr; }
+    @media (max-width: 780px) {
+      #form-akun, #form-pengeluaran, .auth-grid { grid-template-columns: 1fr; }
     }
 
     input, select {
@@ -166,6 +198,7 @@
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 0.92rem;
+      width: 100%;
     }
 
     input:focus, select:focus {
@@ -194,7 +227,13 @@
       font-size: 0.8rem;
     }
 
-    #btn-simpan, #btn-login {
+    .btn-ghost.active-blur {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    #btn-simpan, #btn-simpan-keluar, #btn-login {
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
       color: #ffffff;
     }
@@ -205,9 +244,9 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    #daftar-akun { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .list-data { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
-    .item-akun {
+    .item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -219,8 +258,10 @@
       border-radius: 12px;
     }
 
-    .meta-akun { display: flex; flex-direction: column; gap: 4px; }
-    .kategori-badge {
+    .meta-row { display: flex; flex-direction: column; gap: 4px; }
+    .sub-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .badge {
       width: fit-content;
       font-size: 0.72rem;
       color: #93c5fd;
@@ -230,7 +271,9 @@
       border-radius: 6px;
     }
 
-    .aksi-akun { display: flex; align-items: center; gap: 10px; }
+    .tgl-text { font-size: 0.76rem; color: var(--text-muted); }
+
+    .aksi-row { display: flex; align-items: center; gap: 10px; }
     .saldo-aset { color: #34d399; font-weight: 700; font-variant-numeric: tabular-nums; }
     .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -250,6 +293,29 @@
       font-size: 0.8rem;
     }
 
+    .blur-saldo {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.18s ease;
+    }
+
+    .rekap-hari-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .rekap-hari-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .rekap-hari-item span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .rekap-hari-item strong { font-size: 1rem; color: #fda4af; font-variant-numeric: tabular-nums; }
+
     .hidden { display: none; }
     .info-kecil { color: var(--text-muted); font-size: 0.85rem; }
   </style>
@@ -265,6 +331,7 @@
         <span class="status-dot"></span>
         <span id="label-status">Cloud Supabase</span>
       </div>
+      <button type="button" id="btn-blur" class="btn-ghost">Blur Saldo: OFF</button>
       <button type="button" id="btn-export" class="btn-ghost">Unduh Data</button>
       <button type="button" id="btn-import" class="btn-ghost">Unggah Data</button>
       <button type="button" id="btn-logout" class="btn-ghost hidden">Keluar</button>
@@ -275,7 +342,7 @@
   <main>
     <section class="panel" id="auth-section">
       <h2>Masuk atau Buat Akun Keuangan</h2>
-      <p class="info-kecil">Gunakan email & password pribadi agar saldo kamu aman dan otomatis sama di HP & laptop.</p>
+      <p class="info-kecil">Gunakan email & password pribadi agar saldo dan pengeluaranmu otomatis sama di HP & laptop.</p>
       <div class="auth-grid">
         <input type="email" id="email-input" placeholder="Email kamu" />
         <input type="password" id="password-input" placeholder="Password (min. 6 karakter)" />
@@ -286,41 +353,92 @@
     </section>
 
     <div id="app-section" class="hidden">
-      <section id="ringkasan">
-        <div class="card-stat card-aset">
-          <h3>Total Aset</h3>
-          <p id="total-aset">Rp 0</p>
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="aset">Aset & Utang</button>
+        <button type="button" class="tab-btn" data-tab="pengeluaran">Pengeluaran Harian</button>
+      </nav>
+
+      <!-- TAB 1: ASET & UTANG -->
+      <section id="tab-aset">
+        <div class="grid-3">
+          <div class="card-stat card-aset">
+            <h3>Total Aset</h3>
+            <p id="total-aset" class="nominal-sensitif">Rp 0</p>
+          </div>
+          <div class="card-stat card-utang">
+            <h3>Total Utang</h3>
+            <p id="total-utang" class="nominal-sensitif">Rp 0</p>
+          </div>
+          <div class="card-stat card-net">
+            <h3>Kekayaan Bersih</h3>
+            <p id="kekayaan-bersih" class="nominal-sensitif">Rp 0</p>
+          </div>
         </div>
-        <div class="card-stat card-utang">
-          <h3>Total Utang</h3>
-          <p id="total-utang">Rp 0</p>
+
+        <div class="panel">
+          <h2>Tambah / Catat Akun</h2>
+          <form id="form-akun">
+            <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, Bibit, GoPay)" required />
+            <select id="kategori-akun">
+              <option value="Bank Komersial">Bank Komersial</option>
+              <option value="Bank Digital">Bank Digital</option>
+              <option value="E-Wallet">E-Wallet</option>
+              <option value="Saham">Portofolio Saham</option>
+              <option value="Piutang">Piutang</option>
+              <option value="Utang">Utang</option>
+            </select>
+            <input type="number" id="saldo-akun" placeholder="Jumlah (Rp)" min="0" step="any" required />
+            <button id="btn-simpan" type="submit">Simpan</button>
+          </form>
         </div>
-        <div class="card-stat card-net">
-          <h3>Kekayaan Bersih</h3>
-          <p id="kekayaan-bersih">Rp 0</p>
+
+        <div class="panel">
+          <h2>Daftar Akun & Saldo</h2>
+          <ul id="daftar-akun" class="list-data"></ul>
         </div>
       </section>
 
-      <section class="panel">
-        <h2>Tambah / Catat Akun</h2>
-        <form id="form-akun">
-          <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, Bibit, GoPay)" required />
-          <select id="kategori-akun">
-            <option value="Bank Komersial">Bank Komersial</option>
-            <option value="Bank Digital">Bank Digital</option>
-            <option value="E-Wallet">E-Wallet</option>
-            <option value="Saham">Portofolio Saham</option>
-            <option value="Piutang">Piutang</option>
-            <option value="Utang">Utang</option>
-          </select>
-          <input type="number" id="saldo-akun" placeholder="Jumlah (Rp)" min="0" step="any" required />
-          <button id="btn-simpan" type="submit">Simpan</button>
-        </form>
-      </section>
+      <!-- TAB 2: PENGELUARAN HARIAN -->
+      <section id="tab-pengeluaran" class="hidden">
+        <div class="grid-3">
+          <div class="card-stat card-utang">
+            <h3>Keluar Hari Ini</h3>
+            <p id="keluar-hari-ini" class="nominal-sensitif">Rp 0</p>
+          </div>
+          <div class="card-stat card-net">
+            <h3>Keluar Bulan Ini</h3>
+            <p id="keluar-bulan-ini" class="nominal-sensitif">Rp 0</p>
+          </div>
+          <div class="card-stat card-aset">
+            <h3>Rata-rata / Hari (Bulan Ini)</h3>
+            <p id="rata-hari-ini" class="nominal-sensitif">Rp 0</p>
+          </div>
+        </div>
 
-      <section class="panel">
-        <h2>Daftar Akun & Saldo</h2>
-        <ul id="daftar-akun"></ul>
+        <div class="panel">
+          <h2>Catat Pengeluaran Harian</h2>
+          <form id="form-pengeluaran">
+            <input type="date" id="tgl-keluar" required />
+            <input type="text" id="ket-keluar" placeholder="Keterangan (mis: Makan siang, Bensin)" required />
+            <select id="kat-keluar">
+              <option value="Makan & Minum">Makan & Minum</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Tagihan">Tagihan</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <input type="number" id="nominal-keluar" placeholder="Nominal (Rp)" min="1" step="any" required />
+            <button id="btn-simpan-keluar" type="submit">Catat</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Rekap Per Tanggal (7 Hari Terakhir)</h2>
+          <div id="rekap-harian" class="rekap-hari-grid"></div>
+          <h2>Riwayat Pengeluaran</h2>
+          <ul id="daftar-pengeluaran" class="list-data"></ul>
+        </div>
       </section>
     </div>
   </main>
@@ -340,21 +458,50 @@
     const btnLogin = document.getElementById('btn-login');
     const btnDaftar = document.getElementById('btn-daftar');
     const btnLogout = document.getElementById('btn-logout');
+    const btnBlur = document.getElementById('btn-blur');
 
-    const form = document.getElementById('form-akun');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabAset = document.getElementById('tab-aset');
+    const tabPengeluaran = document.getElementById('tab-pengeluaran');
+
+    const formAkun = document.getElementById('form-akun');
     const namaInput = document.getElementById('nama-akun');
     const kategoriInput = document.getElementById('kategori-akun');
     const saldoInput = document.getElementById('saldo-akun');
-    const daftarEl = document.getElementById('daftar-akun');
+    const daftarAkunEl = document.getElementById('daftar-akun');
     const totalAsetEl = document.getElementById('total-aset');
     const totalUtangEl = document.getElementById('total-utang');
     const kekayaanBersihEl = document.getElementById('kekayaan-bersih');
+
+    const formKeluar = document.getElementById('form-pengeluaran');
+    const tglKeluarInput = document.getElementById('tgl-keluar');
+    const ketKeluarInput = document.getElementById('ket-keluar');
+    const katKeluarInput = document.getElementById('kat-keluar');
+    const nominalKeluarInput = document.getElementById('nominal-keluar');
+    const daftarKeluarEl = document.getElementById('daftar-pengeluaran');
+    const rekapHarianEl = document.getElementById('rekap-harian');
+    const keluarHariIniEl = document.getElementById('keluar-hari-ini');
+    const keluarBulanIniEl = document.getElementById('keluar-bulan-ini');
+    const rataHariIniEl = document.getElementById('rata-hari-ini');
+
     const btnExport = document.getElementById('btn-export');
     const btnImport = document.getElementById('btn-import');
     const inputImport = document.getElementById('input-import');
 
     let akunList = [];
+    let pengeluaranList = [];
     let currentUser = null;
+    let isBlur = localStorage.getItem('blur_saldo') === '1';
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    tglKeluarInput.value = todayISO();
 
     function formatRupiah(angka) {
       return new Intl.NumberFormat('id-ID', {
@@ -362,13 +509,37 @@
       }).format(angka);
     }
 
-    function render() {
+    function terapkanBlur() {
+      btnBlur.textContent = isBlur ? 'Blur Saldo: ON' : 'Blur Saldo: OFF';
+      btnBlur.classList.toggle('active-blur', isBlur);
+      document.querySelectorAll('.nominal-sensitif').forEach((el) => {
+        el.classList.toggle('blur-saldo', isBlur);
+      });
+    }
+
+    btnBlur.addEventListener('click', () => {
+      isBlur = !isBlur;
+      localStorage.setItem('blur_saldo', isBlur ? '1' : '0');
+      terapkanBlur();
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        tabAset.classList.toggle('hidden', target !== 'aset');
+        tabPengeluaran.classList.toggle('hidden', target !== 'pengeluaran');
+      });
+    });
+
+    function renderAkun() {
       let totalAset = 0;
       let totalUtang = 0;
-      daftarEl.innerHTML = '';
+      daftarAkunEl.innerHTML = '';
 
       if (akunList.length === 0) {
-        daftarEl.innerHTML = '<li style="color:#64748b; padding:12px 0; text-align:center;">Belum ada akun tercatat.</li>';
+        daftarAkunEl.innerHTML = '<li style="color:#64748b; padding:12px 0; text-align:center;">Belum ada akun tercatat.</li>';
       }
 
       akunList.forEach((item) => {
@@ -377,74 +548,132 @@
         else totalAset += Number(item.saldo);
 
         const li = document.createElement('li');
-        li.className = 'item-akun';
+        li.className = 'item-row';
         li.innerHTML = `
-          <div class="meta-akun">
+          <div class="meta-row">
             <strong>${item.nama}</strong>
-            <span class="kategori-badge">${item.kategori}</span>
+            <div class="sub-meta"><span class="badge">${item.kategori}</span></div>
           </div>
-          <div class="aksi-akun">
-            <span class="${isUtang ? 'saldo-utang' : 'saldo-aset'}">${formatRupiah(item.saldo)}</span>
+          <div class="aksi-row">
+            <span class="nominal-sensitif ${isUtang ? 'saldo-utang' : 'saldo-aset'}">${formatRupiah(item.saldo)}</span>
             <button type="button" class="btn-edit" data-id="${item.id}">Edit</button>
             <button type="button" class="btn-hapus" data-id="${item.id}">Hapus</button>
           </div>
         `;
-        daftarEl.appendChild(li);
+        daftarAkunEl.appendChild(li);
       });
 
       totalAsetEl.textContent = formatRupiah(totalAset);
       totalUtangEl.textContent = formatRupiah(totalUtang);
       kekayaanBersihEl.textContent = formatRupiah(totalAset - totalUtang);
+      terapkanBlur();
     }
 
-    async function muatAkun() {
-      const { data, error } = await db
-        .from('akun_keuangan')
-        .select('*')
-        .order('id', { ascending: true });
+    function renderPengeluaran() {
+      const hariIni = todayISO();
+      const prefixBulan = hariIni.slice(0, 7);
 
-      if (error) {
-        alert('Gagal memuat data: ' + error.message);
-        return;
+      let totalHari = 0;
+      let totalBulan = 0;
+      const perTanggal = {};
+
+      pengeluaranList.forEach((item) => {
+        const nom = Number(item.nominal) || 0;
+        const tgl = item.tanggal;
+        if (tgl === hariIni) totalHari += nom;
+        if (tgl.startsWith(prefixBulan)) totalBulan += nom;
+        perTanggal[tgl] = (perTanggal[tgl] || 0) + nom;
+      });
+
+      const tanggalUnikBulan = Object.keys(perTanggal).filter((t) => t.startsWith(prefixBulan)).length;
+      const rataHari = tanggalUnikBulan > 0 ? totalBulan / tanggalUnikBulan : 0;
+
+      keluarHariIniEl.textContent = formatRupiah(totalHari);
+      keluarBulanIniEl.textContent = formatRupiah(totalBulan);
+      rataHariIniEl.textContent = formatRupiah(rataHari);
+
+      const tanggalTerbaru = Object.keys(perTanggal).sort((a, b) => b.localeCompare(a)).slice(0, 7);
+      rekapHarianEl.innerHTML = '';
+      if (tanggalTerbaru.length === 0) {
+        rekapHarianEl.innerHTML = '<div class="info-kecil">Belum ada rekap tanggal.</div>';
+      } else {
+        tanggalTerbaru.forEach((tgl) => {
+          const box = document.createElement('div');
+          box.className = 'rekap-hari-item';
+          box.innerHTML = `
+            <span>${tgl === hariIni ? `${tgl} (Hari ini)` : tgl}</span>
+            <strong class="nominal-sensitif">${formatRupiah(perTanggal[tgl])}</strong>
+          `;
+          rekapHarianEl.appendChild(box);
+        });
       }
-      akunList = data || [];
-      render();
+
+      daftarKeluarEl.innerHTML = '';
+      if (pengeluaranList.length === 0) {
+        daftarKeluarEl.innerHTML = '<li style="color:#64748b; padding:12px 0; text-align:center;">Belum ada pengeluaran tercatat.</li>';
+      } else {
+        pengeluaranList.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'item-row';
+          li.innerHTML = `
+            <div class="meta-row">
+              <strong>${item.keterangan}</strong>
+              <div class="sub-meta">
+                <span class="badge">${item.kategori}</span>
+                <span class="tgl-text">${item.tanggal}</span>
+              </div>
+            </div>
+            <div class="aksi-row">
+              <span class="nominal-sensitif saldo-utang">${formatRupiah(item.nominal)}</span>
+              <button type="button" class="btn-hapus-keluar btn-hapus" data-id="${item.id}">Hapus</button>
+            </div>
+          `;
+          daftarKeluarEl.appendChild(li);
+        });
+      }
+
+      terapkanBlur();
+    }
+
+    async function muatSemua() {
+      const [resAkun, resKeluar] = await Promise.all([
+        db.from('akun_keuangan').select('*').order('id', { ascending: true }),
+        db.from('pengeluaran_harian').select('*').order('tanggal', { ascending: false }).order('id', { ascending: false })
+      ]);
+
+      if (resAkun.error) alert('Gagal memuat akun: ' + resAkun.error.message);
+      else akunList = resAkun.data || [];
+
+      if (resKeluar.error) alert('Gagal memuat pengeluaran: ' + resKeluar.error.message);
+      else pengeluaranList = resKeluar.data || [];
+
+      renderAkun();
+      renderPengeluaran();
     }
 
     btnDaftar.addEventListener('click', async () => {
       const email = emailInput.value.trim();
       const password = passwordInput.value;
       authPesan.textContent = 'Mendaftarkan akun...';
-
       const { error } = await db.auth.signUp({ email, password });
-      if (error) {
-        authPesan.textContent = 'Gagal daftar: ' + error.message;
-      } else {
-        authPesan.textContent = 'Berhasil! Cek email jika perlu konfirmasi, lalu klik Masuk.';
-      }
+      authPesan.textContent = error ? 'Gagal daftar: ' + error.message : 'Berhasil! Cek email jika perlu konfirmasi, lalu klik Masuk.';
     });
 
     btnLogin.addEventListener('click', async () => {
       const email = emailInput.value.trim();
       const password = passwordInput.value;
       authPesan.textContent = 'Sedang masuk...';
-
       const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        authPesan.textContent = 'Gagal masuk: ' + error.message;
-      } else {
-        authPesan.textContent = '';
-      }
+      authPesan.textContent = error ? 'Gagal masuk: ' + error.message : '';
     });
 
     btnLogout.addEventListener('click', async () => {
       await db.auth.signOut();
     });
 
-    form.addEventListener('submit', async (e) => {
+    formAkun.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-
       const nama = namaInput.value.trim();
       const kategori = kategoriInput.value;
       const saldo = Number(saldoInput.value);
@@ -453,39 +682,25 @@
       const { error } = await db.from('akun_keuangan').insert({
         nama, kategori, saldo, user_id: currentUser.id
       });
+      if (error) return alert('Gagal menyimpan: ' + error.message);
 
-      if (error) {
-        alert('Gagal menyimpan: ' + error.message);
-        return;
-      }
-
-      form.reset();
-      namaInput.focus();
-      await muatAkun();
+      formAkun.reset();
+      await muatSemua();
     });
 
-    daftarEl.addEventListener('click', async (e) => {
+    daftarAkunEl.addEventListener('click', async (e) => {
       const btnEdit = e.target.closest('.btn-edit');
       if (btnEdit) {
         const id = Number(btnEdit.dataset.id);
         const item = akunList.find((a) => a.id === id);
         if (!item) return;
-
         const inputBaru = prompt(`Update saldo untuk ${item.nama}:`, item.saldo);
         if (inputBaru === null) return;
         const saldoBaru = Number(inputBaru);
-        if (Number.isNaN(saldoBaru) || saldoBaru < 0) {
-          alert('Masukkan angka saldo yang valid.');
-          return;
-        }
-
-        const { error } = await db
-          .from('akun_keuangan')
-          .update({ saldo: saldoBaru })
-          .eq('id', id);
-
+        if (Number.isNaN(saldoBaru) || saldoBaru < 0) return alert('Angka tidak valid.');
+        const { error } = await db.from('akun_keuangan').update({ saldo: saldoBaru }).eq('id', id);
         if (error) alert('Gagal update: ' + error.message);
-        else await muatAkun();
+        else await muatSemua();
         return;
       }
 
@@ -494,16 +709,46 @@
         const id = Number(btnHapus.dataset.id);
         const { error } = await db.from('akun_keuangan').delete().eq('id', id);
         if (error) alert('Gagal hapus: ' + error.message);
-        else await muatAkun();
+        else await muatSemua();
       }
     });
 
+    formKeluar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const tanggal = tglKeluarInput.value || todayISO();
+      const keterangan = ketKeluarInput.value.trim();
+      const kategori = katKeluarInput.value;
+      const nominal = Number(nominalKeluarInput.value);
+      if (!keterangan || Number.isNaN(nominal) || nominal <= 0) return;
+
+      const { error } = await db.from('pengeluaran_harian').insert({
+        tanggal, keterangan, kategori, nominal, user_id: currentUser.id
+      });
+      if (error) return alert('Gagal mencatat pengeluaran: ' + error.message);
+
+      ketKeluarInput.value = '';
+      nominalKeluarInput.value = '';
+      ketKeluarInput.focus();
+      await muatSemua();
+    });
+
+    daftarKeluarEl.addEventListener('click', async (e) => {
+      const btnHapus = e.target.closest('.btn-hapus-keluar');
+      if (!btnHapus) return;
+      const id = Number(btnHapus.dataset.id);
+      const { error } = await db.from('pengeluaran_harian').delete().eq('id', id);
+      if (error) alert('Gagal hapus: ' + error.message);
+      else await muatSemua();
+    });
+
     btnExport.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(akunList, null, 2)], { type: 'application/json' });
+      const payload = { akun: akunList, pengeluaran_harian: pengeluaranList };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `cadangan-keuangan-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `cadangan-keuangan-${todayISO()}.json`;
       link.click();
       URL.revokeObjectURL(url);
     });
@@ -515,22 +760,37 @@
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          const data = JSON.parse(String(reader.result));
-          if (!Array.isArray(data)) return alert('Format file tidak sesuai.');
-          const rows = data.map((item) => ({
-            nama: String(item.nama),
-            kategori: String(item.kategori),
-            saldo: Number(item.saldo) || 0,
-            user_id: currentUser.id
-          }));
-          const { error } = await db.from('akun_keuangan').insert(rows);
-          if (error) alert('Gagal impor: ' + error.message);
-          else {
-            await muatAkun();
-            alert('Data cadangan berhasil dimasukkan ke Supabase.');
+          const parsed = JSON.parse(String(reader.result));
+          const rowsAkun = Array.isArray(parsed) ? parsed : (parsed.akun || []);
+          const rowsKeluar = parsed.pengeluaran_harian || [];
+
+          if (rowsAkun.length > 0) {
+            const payloadAkun = rowsAkun.map((item) => ({
+              nama: String(item.nama),
+              kategori: String(item.kategori),
+              saldo: Number(item.saldo) || 0,
+              user_id: currentUser.id
+            }));
+            const { error } = await db.from('akun_keuangan').insert(payloadAkun);
+            if (error) return alert('Gagal impor akun: ' + error.message);
           }
+
+          if (rowsKeluar.length > 0) {
+            const payloadKeluar = rowsKeluar.map((item) => ({
+              tanggal: item.tanggal || todayISO(),
+              keterangan: String(item.keterangan),
+              kategori: String(item.kategori || 'Lainnya'),
+              nominal: Number(item.nominal) || 0,
+              user_id: currentUser.id
+            }));
+            const { error } = await db.from('pengeluaran_harian').insert(payloadKeluar);
+            if (error) return alert('Gagal impor pengeluaran: ' + error.message);
+          }
+
+          await muatSemua();
+          alert('Impor selesai.');
         } catch {
-          alert('Gagal membaca file.');
+          alert('Gagal membaca file JSON.');
         } finally {
           inputImport.value = '';
         }
@@ -545,14 +805,16 @@
         appSection.classList.remove('hidden');
         btnLogout.classList.remove('hidden');
         infoUser.textContent = `Login sebagai ${currentUser.email}`;
-        await muatAkun();
+        await muatSemua();
       } else {
         authSection.classList.remove('hidden');
         appSection.classList.add('hidden');
         btnLogout.classList.add('hidden');
         infoUser.textContent = 'Silakan masuk untuk menyinkronkan data';
         akunList = [];
-        render();
+        pengeluaranList = [];
+        renderAkun();
+        renderPengeluaran();
       }
     });
   </script>
