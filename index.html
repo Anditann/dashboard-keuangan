@@ -92,6 +92,13 @@
       margin-bottom: 20px;
     }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
     .card-stat, .panel {
       background: var(--bg-surface);
       backdrop-filter: blur(12px);
@@ -107,13 +114,13 @@
 
     #total-aset, #rata-hari-ini, #sub-aktif-count { color: #6ee7b7; }
     #total-utang, #keluar-hari-ini, #sub-total-bulanan { color: #fda4af; }
-    #kekayaan-bersih, #keluar-bulan-ini, #sub-jatuh-tempo { color: #7dd3fc; }
+    #kekayaan-bersih, #keluar-bulan-ini { color: #7dd3fc; }
 
     h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
 
     #form-akun { display: grid; grid-template-columns: 1.2fr 1fr 1.15fr auto; gap: 10px; align-items: center; }
     #form-pengeluaran { display: grid; grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1.15fr auto; gap: 10px; align-items: center; }
-    #form-langganan { display: grid; grid-template-columns: 1.2fr 1.1fr 1fr 0.9fr 1.1fr auto; gap: 10px; align-items: center; }
+    #form-langganan { display: grid; grid-template-columns: 1.4fr 1.15fr 1fr auto; gap: 10px; align-items: center; }
     .filter-bar {
       display: grid;
       grid-template-columns: 1fr 1fr auto auto;
@@ -166,7 +173,6 @@
     .btn-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .btn-edit { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; padding: 6px 11px; font-size: 0.8rem; }
     .btn-hapus { background: rgba(244, 63, 94, 0.14); color: #fda4af; padding: 6px 11px; font-size: 0.8rem; }
-    .btn-bayar { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); padding: 6px 11px; font-size: 0.8rem; }
 
     /* ===== DESAIN KARTU ATM / BANK ===== */
     .cards-grid {
@@ -310,7 +316,6 @@
     .badge-akun { color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
     .badge-warn { color: #fde68a; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-due { color: #fda4af; background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.35); }
-    .badge-muted { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); }
 
     .tgl-text, .info-kecil { font-size: 0.82rem; color: var(--text-muted); }
     .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -474,30 +479,19 @@
 
       <!-- TAB LANGGANAN BERBAYAR -->
       <section id="tab-langganan" class="hidden">
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="card-stat"><h3>Estimasi / Bulan</h3><p id="sub-total-bulanan" class="nominal-sensitif">Rp 0</p></div>
-          <div class="card-stat"><h3>Jatuh Tempo ≤ 7 Hari</h3><p id="sub-jatuh-tempo">0</p></div>
           <div class="card-stat"><h3>Langganan Aktif</h3><p id="sub-aktif-count">0</p></div>
         </div>
 
         <div class="panel">
-          <h2>Tambah Langganan Berbayar</h2>
+          <h2>Tambah Catatan Langganan</h2>
           <form id="form-langganan">
-            <input type="text" id="nama-langganan" placeholder="Layanan (mis: Netflix, Spotify, iCloud)" required />
+            <input type="text" id="nama-langganan" placeholder="Layanan (mis: Netflix, Spotify)" required />
             <input type="text" id="biaya-langganan" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Biaya (Rp 120.000)" required />
             <input type="date" id="tgl-berakhir-langganan" required />
-            <select id="siklus-langganan">
-              <option value="Bulanan">Bulanan</option>
-              <option value="Tahunan">Tahunan</option>
-            </select>
-            <select id="akun-langganan"><option value="">Sumber dana (opsional)</option></select>
             <button type="submit" class="btn-primary">Simpan</button>
           </form>
-          <label class="checkbox-potong">
-            <input type="checkbox" id="catat-pengeluaran-bayar" checked />
-            Saat klik "Bayar / Perpanjang", otomatis potong saldo sumber dana & catat ke Pengeluaran Harian
-          </label>
-          <p class="info-kecil" id="sub-sync-info" style="margin-top:8px;"></p>
         </div>
 
         <div class="panel">
@@ -703,14 +697,10 @@
       $('kekayaan-bersih').textContent = fmtRp(aset - utang);
 
       const prevKeluar = $('akun-keluar').value;
-      const prevSub = $('akun-langganan').value;
-      const optionsHtml = '<option value="">Sumber dana (opsional)</option>' + akunList.map((a) =>
+      $('akun-keluar').innerHTML = '<option value="">Sumber dana (opsional)</option>' + akunList.map((a) =>
         `<option value="${a.id}">${esc(a.nama)} (${fmtRp(a.saldo)})</option>`
       ).join('');
-      $('akun-keluar').innerHTML = optionsHtml;
-      $('akun-langganan').innerHTML = optionsHtml;
       if (akunList.some((a) => String(a.id) === prevKeluar)) $('akun-keluar').value = prevKeluar;
-      if (akunList.some((a) => String(a.id) === prevSub)) $('akun-langganan').value = prevSub;
       applyBlur();
     }
 
@@ -840,43 +830,27 @@
 
     function renderLangganan() {
       const sorted = [...langgananList].sort((a, b) => String(a.tanggal_berakhir).localeCompare(String(b.tanggal_berakhir)));
-      const activeItems = sorted.filter((s) => s.aktif !== false);
-      const monthlyEst = activeItems.reduce((sum, s) => {
-        const biaya = Number(s.biaya) || 0;
-        return sum + (s.siklus === 'Tahunan' ? biaya / 12 : biaya);
-      }, 0);
-      const dueSoon = activeItems.filter((s) => {
-        const diff = daysDiffFromToday(s.tanggal_berakhir);
-        return diff <= 7;
-      }).length;
+      const monthlyEst = sorted.reduce((sum, s) => sum + (Number(s.biaya) || 0), 0);
 
       $('sub-total-bulanan').textContent = fmtRp(monthlyEst);
-      $('sub-jatuh-tempo').textContent = String(dueSoon);
-      $('sub-aktif-count').textContent = String(activeItems.length);
-      $('sub-sync-info').textContent = langgananUsesCloud
-        ? 'Tersinkron ke tabel Supabase (langganan_berbayar).'
-        : 'Mode penyimpanan lokal browser aktif (tabel Supabase langganan_berbayar belum dibuat).';
+      $('sub-aktif-count').textContent = String(sorted.length);
 
-      const akunMap = new Map(akunList.map((a) => [Number(a.id), a.nama]));
       const ul = $('daftar-langganan');
       ul.innerHTML = '';
 
       if (!sorted.length) {
-        ul.innerHTML = '<li class="info-kecil" style="text-align:center;padding:12px;">Belum ada langganan berbayar.</li>';
+        ul.innerHTML = '<li class="info-kecil" style="text-align:center;padding:12px;">Belum ada catatan langganan.</li>';
         applyBlur();
         return;
       }
 
       sorted.forEach((s) => {
         const diff = daysDiffFromToday(s.tanggal_berakhir);
-        const isActive = s.aktif !== false;
         let statusBadge = `<span class="badge">${diff} hari lagi</span>`;
-        if (!isActive) statusBadge = '<span class="badge badge-muted">Dijeda</span>';
-        else if (diff < 0) statusBadge = `<span class="badge badge-due">Lewat ${Math.abs(diff)} hari</span>`;
+        if (diff < 0) statusBadge = `<span class="badge badge-due">Lewat ${Math.abs(diff)} hari</span>`;
         else if (diff === 0) statusBadge = '<span class="badge badge-due">Berakhir hari ini</span>';
         else if (diff <= 7) statusBadge = `<span class="badge badge-warn">Segera (${diff} hari)</span>`;
 
-        const namaAkun = s.akun_id ? akunMap.get(Number(s.akun_id)) : null;
         const li = document.createElement('li');
         li.className = 'item-row';
         li.innerHTML = `
@@ -885,14 +859,10 @@
             <div class="sub-meta">
               <span class="nominal-sensitif saldo-utang">Biaya ${fmtRp(s.biaya)}</span>
               <span class="tgl-text">• Langganan berakhir pada ${esc(fmtTanggalID(s.tanggal_berakhir))}</span>
-              <span class="badge">${esc(s.siklus || 'Bulanan')}</span>
               ${statusBadge}
-              ${namaAkun ? `<span class="badge badge-akun">${esc(namaAkun)}</span>` : ''}
             </div>
           </div>
           <div class="aksi-row">
-            <button type="button" class="btn-bayar bayar-sub" data-id="${s.id}">Bayar / Perpanjang</button>
-            <button type="button" class="btn-ghost toggle-sub" data-id="${s.id}">${isActive ? 'Jeda' : 'Aktifkan'}</button>
             <button type="button" class="btn-edit edit-sub" data-id="${s.id}">Edit</button>
             <button type="button" class="btn-hapus hapus-sub" data-id="${s.id}">Hapus</button>
           </div>`;
@@ -1100,11 +1070,9 @@
       const nama = $('nama-langganan').value.trim();
       const biaya = parseRupiahInput($('biaya-langganan').value);
       const tanggal_berakhir = $('tgl-berakhir-langganan').value || addMonthsISO(todayISO(), 1);
-      const siklus = $('siklus-langganan').value;
-      const akun_id = $('akun-langganan').value ? Number($('akun-langganan').value) : null;
       if (!nama || biaya <= 0) return alert('Isi nama layanan dan biaya yang valid.');
 
-      const payload = { nama, biaya, tanggal_berakhir, siklus, akun_id, aktif: true, user_id: currentUser.id };
+      const payload = { nama, biaya, tanggal_berakhir, siklus: 'Bulanan', aktif: true, user_id: currentUser.id };
       if (langgananUsesCloud) {
         const { error } = await db.from('langganan_berbayar').insert(payload);
         if (error) {
@@ -1124,46 +1092,13 @@
     });
 
     $('daftar-langganan').addEventListener('click', async (e) => {
-      const btn = e.target.closest('.bayar-sub, .toggle-sub, .edit-sub, .hapus-sub');
+      const btn = e.target.closest('.edit-sub, .hapus-sub');
       if (!btn) return;
       const id = btn.dataset.id;
       const item = langgananList.find((x) => String(x.id) === String(id));
       if (!item) return;
 
-      if (btn.classList.contains('bayar-sub')) {
-        const months = item.siklus === 'Tahunan' ? 12 : 1;
-        const nextDate = addMonthsISO(item.tanggal_berakhir, months);
-        if (langgananUsesCloud && db) {
-          await db.from('langganan_berbayar').update({ tanggal_berakhir: nextDate, aktif: true }).eq('id', item.id);
-        } else {
-          item.tanggal_berakhir = nextDate;
-          item.aktif = true;
-          saveLocalSubs();
-        }
-        if ($('catat-pengeluaran-bayar').checked && db && currentUser) {
-          const tgl = todayISO();
-          await db.from('pengeluaran_harian').insert({
-            tanggal: tgl,
-            keterangan: `Langganan ${item.nama}`,
-            kategori: 'Tagihan',
-            akun_id: item.akun_id || null,
-            nominal: Number(item.biaya) || 0,
-            user_id: currentUser.id
-          });
-          if (item.akun_id) await adjustAkun(item.akun_id, Number(item.biaya) || 0);
-          manualDateState.set(tgl, true);
-        }
-        await loadAll();
-      } else if (btn.classList.contains('toggle-sub')) {
-        const nextAktif = item.aktif === false;
-        if (langgananUsesCloud && db) {
-          await db.from('langganan_berbayar').update({ aktif: nextAktif }).eq('id', item.id);
-        } else {
-          item.aktif = nextAktif;
-          saveLocalSubs();
-        }
-        await loadLangganan();
-      } else if (btn.classList.contains('edit-sub')) {
+      if (btn.classList.contains('edit-sub')) {
         const nama = prompt('Nama layanan:', item.nama);
         if (!nama?.trim()) return;
         const rawBiaya = prompt('Biaya (boleh pakai titik / Rp):', fmtRp(item.biaya));
@@ -1230,8 +1165,8 @@
               nama: String(s.nama),
               biaya: Number(s.biaya) || 0,
               tanggal_berakhir: s.tanggal_berakhir || addMonthsISO(todayISO(), 1),
-              siklus: s.siklus || 'Bulanan',
-              aktif: s.aktif !== false,
+              siklus: 'Bulanan',
+              aktif: true,
               user_id: currentUser.id
             }));
             if (langgananUsesCloud) {
