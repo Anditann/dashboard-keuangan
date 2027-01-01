@@ -33,7 +33,7 @@
       min-height: 100vh;
     }
 
-    header, main { max-width: 920px; margin: 0 auto; }
+    header, main { max-width: 960px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -67,12 +67,7 @@
       font-weight: 600;
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
 
     .tab-btn {
       background: rgba(255, 255, 255, 0.05);
@@ -162,9 +157,164 @@
 
     .btn-primary { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
     .btn-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .btn-edit { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; padding: 6px 11px; font-size: 0.8rem; }
-    .btn-hapus { background: rgba(244, 63, 94, 0.14); color: #fda4af; padding: 6px 11px; font-size: 0.8rem; }
+    .btn-edit { background: rgba(56, 189, 248, 0.18); color: #e0f2fe; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-hapus { background: rgba(244, 63, 94, 0.22); color: #ffe4e6; padding: 6px 11px; font-size: 0.78rem; }
 
+    /* ===== DESAIN KARTU ATM / BANK ===== */
+    .cards-grid {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .bank-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 20px;
+      min-height: 178px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bank-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .bank-card::after {
+      content: '';
+      position: absolute;
+      top: -45%;
+      right: -20%;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-bca { background: linear-gradient(135deg, #003d99 0%, #0066cc 58%, #0099ff 100%); }
+    .card-seabank { background: linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fbbf24 100%); }
+    .card-mandiri { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #ca8a04 100%); }
+    .card-bri { background: linear-gradient(135deg, #002e6d 0%, #00529b 65%, #f37021 100%); }
+    .card-bni { background: linear-gradient(135deg, #005e6a 0%, #008294 60%, #f15a24 100%); }
+    .card-jago { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 60%, #f59e0b 100%); }
+    .card-gopay { background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 60%, #22c55e 100%); }
+    .card-dana { background: linear-gradient(135deg, #0369a1 0%, #0284c7 60%, #38bdf8 100%); }
+    .card-ovo { background: linear-gradient(135deg, #3b0764 0%, #6d28d9 65%, #a855f7 100%); }
+    .card-shopeepay { background: linear-gradient(135deg, #9a3412 0%, #ee4d2d 65%, #fb923c 100%); }
+    .card-saham { background: linear-gradient(135deg, #064e3b 0%, #059669 60%, #34d399 100%); }
+    .card-utang { background: linear-gradient(135deg, #4c0519 0%, #be123c 60%, #f43f5e 100%); }
+    .card-default { background: linear-gradient(135deg, #1e293b 0%, #334155 60%, #475569 100%); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-bank-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-cat-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .card-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-chip {
+      width: 38px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 50%, #fef08a 100%);
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .card-chip::before {
+      content: '';
+      position: absolute;
+      inset: 6px 8px;
+      border: 1px solid rgba(120, 53, 15, 0.45);
+      border-radius: 2px;
+    }
+
+    .card-nfc {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.14em;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .card-balance-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.78);
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-balance {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-actions { display: flex; gap: 6px; }
+    .card-actions button {
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .card-actions button:hover { background: rgba(0, 0, 0, 0.48); }
+
+    /* ===== LIST PENGELUARAN ===== */
     .list-data { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
     .item-row {
@@ -189,7 +339,6 @@
 
     .badge-akun { color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
     .tgl-text, .info-kecil { font-size: 0.82rem; color: var(--text-muted); }
-    .saldo-aset { color: #34d399; font-weight: 700; font-variant-numeric: tabular-nums; }
     .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .blur-saldo { filter: blur(8px); user-select: none; }
@@ -267,7 +416,7 @@
 
     <div id="app-section" class="hidden">
       <nav class="tabs">
-        <button type="button" class="tab-btn active" data-tab="aset">Aset & Utang</button>
+        <button type="button" class="tab-btn active" data-tab="aset">Aset & Kartu</button>
         <button type="button" class="tab-btn" data-tab="pengeluaran">Pengeluaran Harian</button>
       </nav>
 
@@ -279,9 +428,9 @@
         </div>
 
         <div class="panel">
-          <h2>Tambah Akun</h2>
+          <h2>Tambah Akun / Kartu</h2>
           <form id="form-akun">
-            <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, GoPay)" required />
+            <input type="text" id="nama-akun" placeholder="Nama (mis: BCA, SeaBank, GoPay)" required />
             <select id="kategori-akun">
               <option value="Bank Komersial">Bank Komersial</option>
               <option value="Bank Digital">Bank Digital</option>
@@ -296,8 +445,8 @@
         </div>
 
         <div class="panel">
-          <h2>Daftar Akun</h2>
-          <ul id="daftar-akun" class="list-data"></ul>
+          <h2>Kartu & Rekening Kamu</h2>
+          <ul id="daftar-akun" class="cards-grid"></ul>
         </div>
       </section>
 
@@ -396,6 +545,23 @@
       .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
+    function getCardTheme(nama, kategori) {
+      const n = String(nama || '').toLowerCase();
+      if (kategori === 'Utang') return 'card-utang';
+      if (n.includes('bca')) return 'card-bca';
+      if (n.includes('seabank') || n.includes('sea bank')) return 'card-seabank';
+      if (n.includes('mandiri')) return 'card-mandiri';
+      if (n.includes('bri')) return 'card-bri';
+      if (n.includes('bni')) return 'card-bni';
+      if (n.includes('jago')) return 'card-jago';
+      if (n.includes('gopay') || n.includes('gojek')) return 'card-gopay';
+      if (n.includes('dana')) return 'card-dana';
+      if (n.includes('ovo')) return 'card-ovo';
+      if (n.includes('shopee')) return 'card-shopeepay';
+      if (kategori === 'Saham' || n.includes('bibit') || n.includes('ajaib') || n.includes('stockbit')) return 'card-saham';
+      return 'card-default';
+    }
+
     $('tgl-keluar').value = todayISO();
 
     function applyBlur() {
@@ -426,7 +592,7 @@
       ul.innerHTML = '';
 
       if (!akunList.length) {
-        ul.innerHTML = '<li class="info-kecil" style="text-align:center;padding:10px;">Belum ada akun.</li>';
+        ul.innerHTML = '<li class="info-kecil" style="grid-column:1/-1;text-align:center;padding:12px;">Belum ada kartu/akun. Tambahkan di form atas.</li>';
       }
 
       akunList.forEach((item) => {
@@ -434,14 +600,28 @@
         if (isUtang) utang += Number(item.saldo) || 0;
         else aset += Number(item.saldo) || 0;
 
+        const theme = getCardTheme(item.nama, item.kategori);
         const li = document.createElement('li');
-        li.className = 'item-row';
+        li.className = `bank-card ${theme}`;
         li.innerHTML = `
-          <div><strong>${esc(item.nama)}</strong><div class="sub-meta"><span class="badge">${esc(item.kategori)}</span></div></div>
-          <div class="aksi-row">
-            <span class="nominal-sensitif ${isUtang ? 'saldo-utang' : 'saldo-aset'}">${fmtRp(item.saldo)}</span>
-            <button type="button" class="btn-edit edit-akun" data-id="${item.id}">Edit</button>
-            <button type="button" class="btn-hapus hapus-akun" data-id="${item.id}">Hapus</button>
+          <div class="card-top">
+            <span class="card-bank-name">${esc(item.nama)}</span>
+            <span class="card-cat-badge">${esc(item.kategori)}</span>
+          </div>
+          <div class="card-chip-row">
+            <div class="card-chip"></div>
+            <span class="card-nfc">•••• •••• •••• ${String(item.id).padStart(4, '0').slice(-4)}</span>
+          </div>
+          <div>
+            <div class="card-balance-label">${isUtang ? 'Total Tagihan / Utang' : 'Total Saldo'}</div>
+            <div class="card-balance nominal-sensitif">${fmtRp(item.saldo)}</div>
+          </div>
+          <div class="card-footer">
+            <span style="font-size:0.7rem;color:rgba(255,255,255,0.72);font-weight:600;letter-spacing:0.06em;">DEBIT / ACCOUNT</span>
+            <div class="card-actions">
+              <button type="button" class="edit-akun" data-id="${item.id}">Edit</button>
+              <button type="button" class="hapus-akun" data-id="${item.id}">Hapus</button>
+            </div>
           </div>`;
         ul.appendChild(li);
       });
