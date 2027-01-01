@@ -105,14 +105,15 @@
     .card-stat h3 { font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
     .card-stat p { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    #total-aset, #rata-hari-ini { color: #6ee7b7; }
-    #total-utang, #keluar-hari-ini { color: #fda4af; }
-    #kekayaan-bersih, #keluar-bulan-ini { color: #7dd3fc; }
+    #total-aset, #rata-hari-ini, #sub-aktif-count { color: #6ee7b7; }
+    #total-utang, #keluar-hari-ini, #sub-total-bulanan { color: #fda4af; }
+    #kekayaan-bersih, #keluar-bulan-ini, #sub-jatuh-tempo { color: #7dd3fc; }
 
     h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
 
-    #form-akun { display: grid; grid-template-columns: 1.2fr 1fr 1.15fr auto; gap: 10px; align-items: start; }
-    #form-pengeluaran { display: grid; grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1.15fr auto; gap: 10px; align-items: start; }
+    #form-akun { display: grid; grid-template-columns: 1.2fr 1fr 1.15fr auto; gap: 10px; align-items: center; }
+    #form-pengeluaran { display: grid; grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1.15fr auto; gap: 10px; align-items: center; }
+    #form-langganan { display: grid; grid-template-columns: 1.2fr 1.1fr 1fr 0.9fr 1.1fr auto; gap: 10px; align-items: center; }
     .filter-bar {
       display: grid;
       grid-template-columns: 1fr 1fr auto auto;
@@ -121,17 +122,8 @@
     }
     .auth-grid { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 10px; margin-top: 10px; }
 
-    @media (max-width: 820px) {
-      #form-akun, #form-pengeluaran, .filter-bar, .auth-grid { grid-template-columns: 1fr; }
-    }
-
-    .money-field { display: flex; flex-direction: column; gap: 4px; }
-    .money-hint {
-      font-size: 0.72rem;
-      color: #7dd3fc;
-      min-height: 16px;
-      padding-left: 4px;
-      font-variant-numeric: tabular-nums;
+    @media (max-width: 860px) {
+      #form-akun, #form-pengeluaran, #form-langganan, .filter-bar, .auth-grid { grid-template-columns: 1fr; }
     }
 
     input, select {
@@ -144,12 +136,7 @@
       width: 100%;
     }
 
-    .input-money {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
-    }
-
+    .input-money { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
     select option { background: #0f172a; color: var(--text-primary); }
 
     button {
@@ -179,6 +166,7 @@
     .btn-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .btn-edit { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; padding: 6px 11px; font-size: 0.8rem; }
     .btn-hapus { background: rgba(244, 63, 94, 0.14); color: #fda4af; padding: 6px 11px; font-size: 0.8rem; }
+    .btn-bayar { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); padding: 6px 11px; font-size: 0.8rem; }
 
     /* ===== DESAIN KARTU ATM / BANK ===== */
     .cards-grid {
@@ -282,23 +270,16 @@
 
     .date-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .date-chevron {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: #7dd3fc;
-      transition: transform 0.16s ease;
-      width: 14px;
+      display: inline-block; font-size: 0.78rem; color: #7dd3fc;
+      transition: transform 0.16s ease; width: 14px;
     }
     .date-group.collapsed .date-chevron { transform: rotate(-90deg); color: var(--text-muted); }
 
     .date-label { font-weight: 700; font-size: 0.94rem; }
     .date-tag-today {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px; border-radius: 999px;
     }
     .date-count { font-size: 0.78rem; color: var(--text-muted); }
 
@@ -307,66 +288,51 @@
     .date-toggle-hint { font-size: 0.74rem; color: var(--text-muted); }
 
     .list-data {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px 12px;
+      list-style: none; display: flex; flex-direction: column;
+      gap: 8px; padding: 10px 12px 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .date-group.collapsed .list-data { display: none; }
 
     .item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding: 12px 15px;
       background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 11px;
     }
 
     .badge {
-      font-size: 0.72rem;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.14);
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-size: 0.72rem; color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14); padding: 2px 8px; border-radius: 6px;
     }
 
     .badge-akun { color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
+    .badge-warn { color: #fde68a; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-due { color: #fda4af; background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-muted { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); }
+
     .tgl-text, .info-kecil { font-size: 0.82rem; color: var(--text-muted); }
     .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .blur-saldo { filter: blur(8px); user-select: none; }
 
     .rekap-hari-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin-bottom: 16px;
     }
 
     .rekap-hari-item {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 11px;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px; padding: 11px;
     }
 
     .rekap-hari-item span { display: block; font-size: 0.76rem; color: var(--text-muted); }
     .rekap-hari-item strong { font-size: 0.98rem; color: #fda4af; font-variant-numeric: tabular-nums; }
 
     .checkbox-potong {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-top: 10px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.84rem; color: var(--text-muted); margin-top: 10px;
     }
 
     .checkbox-potong input { width: auto; }
@@ -416,10 +382,12 @@
 
     <div id="app-section" class="hidden">
       <nav class="tabs">
-        <button type="button" class="tab-btn active" data-tab="aset">Aset & Kartu</button>
+        <button type="button" class="tab-btn active" data-tab="aset">Aset</button>
         <button type="button" class="tab-btn" data-tab="pengeluaran">Pengeluaran Harian</button>
+        <button type="button" class="tab-btn" data-tab="langganan">Langganan Berbayar</button>
       </nav>
 
+      <!-- TAB ASET -->
       <section id="tab-aset">
         <div class="grid-3">
           <div class="card-stat"><h3>Total Aset</h3><p id="total-aset" class="nominal-sensitif">Rp 0</p></div>
@@ -439,10 +407,7 @@
               <option value="Piutang">Piutang</option>
               <option value="Utang">Utang</option>
             </select>
-            <div class="money-field">
-              <input type="text" id="saldo-akun" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
-              <span class="money-hint" id="hint-saldo-akun"></span>
-            </div>
+            <input type="text" id="saldo-akun" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
             <button type="submit" class="btn-primary">Simpan</button>
           </form>
         </div>
@@ -453,6 +418,7 @@
         </div>
       </section>
 
+      <!-- TAB PENGELUARAN HARIAN -->
       <section id="tab-pengeluaran" class="hidden">
         <div class="grid-3">
           <div class="card-stat"><h3>Keluar Hari Ini</h3><p id="keluar-hari-ini" class="nominal-sensitif">Rp 0</p></div>
@@ -474,10 +440,7 @@
               <option value="Lainnya">Lainnya</option>
             </select>
             <select id="akun-keluar"><option value="">Sumber dana (opsional)</option></select>
-            <div class="money-field">
-              <input type="text" id="nominal-keluar" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
-              <span class="money-hint" id="hint-nominal-keluar"></span>
-            </div>
+            <input type="text" id="nominal-keluar" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
             <button type="submit" class="btn-primary">Catat</button>
           </form>
           <label class="checkbox-potong">
@@ -508,6 +471,40 @@
           <div id="daftar-pengeluaran" class="groups-wrap"></div>
         </div>
       </section>
+
+      <!-- TAB LANGGANAN BERBAYAR -->
+      <section id="tab-langganan" class="hidden">
+        <div class="grid-3">
+          <div class="card-stat"><h3>Estimasi / Bulan</h3><p id="sub-total-bulanan" class="nominal-sensitif">Rp 0</p></div>
+          <div class="card-stat"><h3>Jatuh Tempo ≤ 7 Hari</h3><p id="sub-jatuh-tempo">0</p></div>
+          <div class="card-stat"><h3>Langganan Aktif</h3><p id="sub-aktif-count">0</p></div>
+        </div>
+
+        <div class="panel">
+          <h2>Tambah Langganan Berbayar</h2>
+          <form id="form-langganan">
+            <input type="text" id="nama-langganan" placeholder="Layanan (mis: Netflix, Spotify, iCloud)" required />
+            <input type="text" id="biaya-langganan" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Biaya (Rp 120.000)" required />
+            <input type="date" id="tgl-berakhir-langganan" required />
+            <select id="siklus-langganan">
+              <option value="Bulanan">Bulanan</option>
+              <option value="Tahunan">Tahunan</option>
+            </select>
+            <select id="akun-langganan"><option value="">Sumber dana (opsional)</option></select>
+            <button type="submit" class="btn-primary">Simpan</button>
+          </form>
+          <label class="checkbox-potong">
+            <input type="checkbox" id="catat-pengeluaran-bayar" checked />
+            Saat klik "Bayar / Perpanjang", otomatis potong saldo sumber dana & catat ke Pengeluaran Harian
+          </label>
+          <p class="info-kecil" id="sub-sync-info" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Daftar Langganan</h2>
+          <ul id="daftar-langganan" class="list-data" style="border:none;padding:0;"></ul>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -535,6 +532,8 @@
 
     let akunList = [];
     let pengeluaranList = [];
+    let langgananList = [];
+    let langgananUsesCloud = true;
     let currentUser = null;
     let isBlur = false;
     try { isBlur = localStorage.getItem('blur_saldo') === '1'; } catch {}
@@ -546,49 +545,55 @@
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
     };
 
+    const addMonthsISO = (isoDate, months) => {
+      const [y, m, d] = String(isoDate || todayISO()).split('-').map(Number);
+      const dt = new Date(Date.UTC(y || 2027, (m || 1) - 1 + months, d || 1));
+      return dt.toISOString().slice(0, 10);
+    };
+
+    const daysDiffFromToday = (isoDate) => {
+      const t = todayISO().split('-').map(Number);
+      const x = String(isoDate || todayISO()).split('-').map(Number);
+      const utcToday = Date.UTC(t[0], t[1] - 1, t[2]);
+      const utcTarget = Date.UTC(x[0], x[1] - 1, x[2]);
+      return Math.round((utcTarget - utcToday) / 86400000);
+    };
+
     const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
       style: 'currency', currency: 'IDR', maximumFractionDigits: 0
     }).format(Number(n) || 0);
 
-    const fmtDigits = (n) => new Intl.NumberFormat('id-ID', {
-      maximumFractionDigits: 0
-    }).format(Number(n) || 0);
+    const fmtDigits = (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(n) || 0);
+
+    const fmtTanggalID = (isoDate) => {
+      const dt = new Date(`${isoDate}T00:00:00`);
+      if (Number.isNaN(dt.getTime())) return isoDate;
+      return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+    };
 
     function parseRupiahInput(val) {
       const digits = String(val ?? '').replace(/\D+/g, '');
       return digits ? Number(digits) : 0;
     }
 
-    function describeMagnitude(n) {
-      if (!n) return '';
-      const digits = String(Math.floor(n)).length;
-      let label = '';
-      if (n >= 1e12) label = `${(n / 1e12).toFixed(2).replace('.', ',')} triliun`;
-      else if (n >= 1e9) label = `${(n / 1e9).toFixed(2).replace('.', ',')} miliar`;
-      else if (n >= 1e6) label = `${(n / 1e6).toFixed(2).replace('.', ',')} juta`;
-      else if (n >= 1e3) label = `${(n / 1e3).toFixed(0)} ribu`;
-      return label ? `${label} • ${digits} digit` : `${digits} digit`;
-    }
-
-    function setMoneyInputValue(inputEl, hintEl, amount) {
+    function setMoneyInputValue(inputEl, amount) {
       const num = Math.max(0, Number(amount) || 0);
       inputEl.value = num ? `Rp ${fmtDigits(num)}` : '';
-      if (hintEl) hintEl.textContent = num ? describeMagnitude(num) : '';
     }
 
-    function attachRupiahInput(inputEl, hintEl) {
+    function attachRupiahInput(inputEl) {
       const sync = () => {
         const num = parseRupiahInput(inputEl.value);
         inputEl.value = num ? `Rp ${fmtDigits(num)}` : '';
-        if (hintEl) hintEl.textContent = num ? describeMagnitude(num) : '';
       };
       inputEl.addEventListener('input', sync);
       inputEl.addEventListener('focus', sync);
       inputEl.addEventListener('blur', sync);
     }
 
-    attachRupiahInput($('saldo-akun'), $('hint-saldo-akun'));
-    attachRupiahInput($('nominal-keluar'), $('hint-nominal-keluar'));
+    attachRupiahInput($('saldo-akun'));
+    attachRupiahInput($('nominal-keluar'));
+    attachRupiahInput($('biaya-langganan'));
 
     const esc = (s) => String(s ?? '')
       .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -612,6 +617,7 @@
     }
 
     $('tgl-keluar').value = todayISO();
+    $('tgl-berakhir-langganan').value = addMonthsISO(todayISO(), 1);
 
     function applyBlur() {
       $('btn-blur').textContent = isBlur ? 'Blur Saldo: ON' : 'Blur Saldo: OFF';
@@ -632,8 +638,25 @@
         const tab = btn.dataset.tab;
         $('tab-aset').classList.toggle('hidden', tab !== 'aset');
         $('tab-pengeluaran').classList.toggle('hidden', tab !== 'pengeluaran');
+        $('tab-langganan').classList.toggle('hidden', tab !== 'langganan');
       });
     });
+
+    function localSubKey() {
+      return `langganan_${currentUser?.id || 'guest'}`;
+    }
+
+    function saveLocalSubs() {
+      try { localStorage.setItem(localSubKey(), JSON.stringify(langgananList)); } catch {}
+    }
+
+    function loadLocalSubs() {
+      try {
+        const raw = localStorage.getItem(localSubKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
 
     function renderAkun() {
       let aset = 0, utang = 0;
@@ -679,15 +702,15 @@
       $('total-utang').textContent = fmtRp(utang);
       $('kekayaan-bersih').textContent = fmtRp(aset - utang);
 
-      const prev = $('akun-keluar').value;
-      $('akun-keluar').innerHTML = '<option value="">Sumber dana (opsional)</option>';
-      akunList.forEach((a) => {
-        const opt = document.createElement('option');
-        opt.value = String(a.id);
-        opt.textContent = `${a.nama} (${fmtRp(a.saldo)})`;
-        $('akun-keluar').appendChild(opt);
-      });
-      if (akunList.some((a) => String(a.id) === prev)) $('akun-keluar').value = prev;
+      const prevKeluar = $('akun-keluar').value;
+      const prevSub = $('akun-langganan').value;
+      const optionsHtml = '<option value="">Sumber dana (opsional)</option>' + akunList.map((a) =>
+        `<option value="${a.id}">${esc(a.nama)} (${fmtRp(a.saldo)})</option>`
+      ).join('');
+      $('akun-keluar').innerHTML = optionsHtml;
+      $('akun-langganan').innerHTML = optionsHtml;
+      if (akunList.some((a) => String(a.id) === prevKeluar)) $('akun-keluar').value = prevKeluar;
+      if (akunList.some((a) => String(a.id) === prevSub)) $('akun-langganan').value = prevSub;
       applyBlur();
     }
 
@@ -749,9 +772,7 @@
         grouped.get(key).push(p);
       });
 
-      const sortedDates = Array.from(grouped.keys()).sort((a, b) => b.localeCompare(a));
-
-      sortedDates.forEach((tgl) => {
+      Array.from(grouped.keys()).sort((a, b) => b.localeCompare(a)).forEach((tgl) => {
         const items = grouped.get(tgl);
         const totalTgl = items.reduce((acc, p) => acc + (Number(p.nominal) || 0), 0);
         const expanded = isDateExpanded(tgl, today);
@@ -817,6 +838,70 @@
       applyBlur();
     }
 
+    function renderLangganan() {
+      const sorted = [...langgananList].sort((a, b) => String(a.tanggal_berakhir).localeCompare(String(b.tanggal_berakhir)));
+      const activeItems = sorted.filter((s) => s.aktif !== false);
+      const monthlyEst = activeItems.reduce((sum, s) => {
+        const biaya = Number(s.biaya) || 0;
+        return sum + (s.siklus === 'Tahunan' ? biaya / 12 : biaya);
+      }, 0);
+      const dueSoon = activeItems.filter((s) => {
+        const diff = daysDiffFromToday(s.tanggal_berakhir);
+        return diff <= 7;
+      }).length;
+
+      $('sub-total-bulanan').textContent = fmtRp(monthlyEst);
+      $('sub-jatuh-tempo').textContent = String(dueSoon);
+      $('sub-aktif-count').textContent = String(activeItems.length);
+      $('sub-sync-info').textContent = langgananUsesCloud
+        ? 'Tersinkron ke tabel Supabase (langganan_berbayar).'
+        : 'Mode penyimpanan lokal browser aktif (tabel Supabase langganan_berbayar belum dibuat).';
+
+      const akunMap = new Map(akunList.map((a) => [Number(a.id), a.nama]));
+      const ul = $('daftar-langganan');
+      ul.innerHTML = '';
+
+      if (!sorted.length) {
+        ul.innerHTML = '<li class="info-kecil" style="text-align:center;padding:12px;">Belum ada langganan berbayar.</li>';
+        applyBlur();
+        return;
+      }
+
+      sorted.forEach((s) => {
+        const diff = daysDiffFromToday(s.tanggal_berakhir);
+        const isActive = s.aktif !== false;
+        let statusBadge = `<span class="badge">${diff} hari lagi</span>`;
+        if (!isActive) statusBadge = '<span class="badge badge-muted">Dijeda</span>';
+        else if (diff < 0) statusBadge = `<span class="badge badge-due">Lewat ${Math.abs(diff)} hari</span>`;
+        else if (diff === 0) statusBadge = '<span class="badge badge-due">Berakhir hari ini</span>';
+        else if (diff <= 7) statusBadge = `<span class="badge badge-warn">Segera (${diff} hari)</span>`;
+
+        const namaAkun = s.akun_id ? akunMap.get(Number(s.akun_id)) : null;
+        const li = document.createElement('li');
+        li.className = 'item-row';
+        li.innerHTML = `
+          <div>
+            <strong>${esc(s.nama)}</strong>
+            <div class="sub-meta">
+              <span class="nominal-sensitif saldo-utang">Biaya ${fmtRp(s.biaya)}</span>
+              <span class="tgl-text">• Langganan berakhir pada ${esc(fmtTanggalID(s.tanggal_berakhir))}</span>
+              <span class="badge">${esc(s.siklus || 'Bulanan')}</span>
+              ${statusBadge}
+              ${namaAkun ? `<span class="badge badge-akun">${esc(namaAkun)}</span>` : ''}
+            </div>
+          </div>
+          <div class="aksi-row">
+            <button type="button" class="btn-bayar bayar-sub" data-id="${s.id}">Bayar / Perpanjang</button>
+            <button type="button" class="btn-ghost toggle-sub" data-id="${s.id}">${isActive ? 'Jeda' : 'Aktifkan'}</button>
+            <button type="button" class="btn-edit edit-sub" data-id="${s.id}">Edit</button>
+            <button type="button" class="btn-hapus hapus-sub" data-id="${s.id}">Hapus</button>
+          </div>`;
+        ul.appendChild(li);
+      });
+
+      applyBlur();
+    }
+
     $('btn-expand-all').addEventListener('click', () => {
       document.querySelectorAll('#daftar-pengeluaran .date-group').forEach((g) => {
         const tgl = g.dataset.date;
@@ -847,6 +932,27 @@
       await db.from('akun_keuangan').update({ saldo: next }).eq('id', a.id);
     }
 
+    async function loadLangganan() {
+      if (!db || !currentUser) {
+        langgananList = [];
+        renderLangganan();
+        return;
+      }
+      const { data, error } = await db
+        .from('langganan_berbayar')
+        .select('*')
+        .order('tanggal_berakhir', { ascending: true });
+
+      if (error) {
+        langgananUsesCloud = false;
+        langgananList = loadLocalSubs();
+      } else {
+        langgananUsesCloud = true;
+        langgananList = data || [];
+      }
+      renderLangganan();
+    }
+
     async function loadAll() {
       if (!db) return;
       const [r1, r2] = await Promise.all([
@@ -859,6 +965,7 @@
       else pengeluaranList = r2.data || [];
       renderAkun();
       renderPengeluaran();
+      await loadLangganan();
     }
 
     $('btn-login').addEventListener('click', async () => {
@@ -912,7 +1019,7 @@
       });
       if (error) return alert('Gagal simpan: ' + error.message);
       $('nama-akun').value = '';
-      setMoneyInputValue($('saldo-akun'), $('hint-saldo-akun'), 0);
+      setMoneyInputValue($('saldo-akun'), 0);
       await loadAll();
     });
 
@@ -955,7 +1062,7 @@
       if ($('potong-saldo-otomatis').checked && akunId) await adjustAkun(akunId, nominal);
       manualDateState.set(tgl, true);
       $('ket-keluar').value = '';
-      setMoneyInputValue($('nominal-keluar'), $('hint-nominal-keluar'), 0);
+      setMoneyInputValue($('nominal-keluar'), 0);
       await loadAll();
     });
 
@@ -987,11 +1094,112 @@
       }
     });
 
+    $('form-langganan').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!db || !currentUser) return;
+      const nama = $('nama-langganan').value.trim();
+      const biaya = parseRupiahInput($('biaya-langganan').value);
+      const tanggal_berakhir = $('tgl-berakhir-langganan').value || addMonthsISO(todayISO(), 1);
+      const siklus = $('siklus-langganan').value;
+      const akun_id = $('akun-langganan').value ? Number($('akun-langganan').value) : null;
+      if (!nama || biaya <= 0) return alert('Isi nama layanan dan biaya yang valid.');
+
+      const payload = { nama, biaya, tanggal_berakhir, siklus, akun_id, aktif: true, user_id: currentUser.id };
+      if (langgananUsesCloud) {
+        const { error } = await db.from('langganan_berbayar').insert(payload);
+        if (error) {
+          langgananUsesCloud = false;
+          langgananList.push({ ...payload, id: Date.now() });
+          saveLocalSubs();
+        }
+      } else {
+        langgananList.push({ ...payload, id: Date.now() });
+        saveLocalSubs();
+      }
+
+      $('nama-langganan').value = '';
+      setMoneyInputValue($('biaya-langganan'), 0);
+      $('tgl-berakhir-langganan').value = addMonthsISO(todayISO(), 1);
+      await loadLangganan();
+    });
+
+    $('daftar-langganan').addEventListener('click', async (e) => {
+      const btn = e.target.closest('.bayar-sub, .toggle-sub, .edit-sub, .hapus-sub');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const item = langgananList.find((x) => String(x.id) === String(id));
+      if (!item) return;
+
+      if (btn.classList.contains('bayar-sub')) {
+        const months = item.siklus === 'Tahunan' ? 12 : 1;
+        const nextDate = addMonthsISO(item.tanggal_berakhir, months);
+        if (langgananUsesCloud && db) {
+          await db.from('langganan_berbayar').update({ tanggal_berakhir: nextDate, aktif: true }).eq('id', item.id);
+        } else {
+          item.tanggal_berakhir = nextDate;
+          item.aktif = true;
+          saveLocalSubs();
+        }
+        if ($('catat-pengeluaran-bayar').checked && db && currentUser) {
+          const tgl = todayISO();
+          await db.from('pengeluaran_harian').insert({
+            tanggal: tgl,
+            keterangan: `Langganan ${item.nama}`,
+            kategori: 'Tagihan',
+            akun_id: item.akun_id || null,
+            nominal: Number(item.biaya) || 0,
+            user_id: currentUser.id
+          });
+          if (item.akun_id) await adjustAkun(item.akun_id, Number(item.biaya) || 0);
+          manualDateState.set(tgl, true);
+        }
+        await loadAll();
+      } else if (btn.classList.contains('toggle-sub')) {
+        const nextAktif = item.aktif === false;
+        if (langgananUsesCloud && db) {
+          await db.from('langganan_berbayar').update({ aktif: nextAktif }).eq('id', item.id);
+        } else {
+          item.aktif = nextAktif;
+          saveLocalSubs();
+        }
+        await loadLangganan();
+      } else if (btn.classList.contains('edit-sub')) {
+        const nama = prompt('Nama layanan:', item.nama);
+        if (!nama?.trim()) return;
+        const rawBiaya = prompt('Biaya (boleh pakai titik / Rp):', fmtRp(item.biaya));
+        if (rawBiaya === null) return;
+        const biaya = parseRupiahInput(rawBiaya);
+        if (biaya <= 0) return alert('Biaya tidak valid.');
+        const tgl = prompt('Tanggal berakhir (YYYY-MM-DD):', item.tanggal_berakhir) || item.tanggal_berakhir;
+        if (langgananUsesCloud && db) {
+          await db.from('langganan_berbayar').update({ nama: nama.trim(), biaya, tanggal_berakhir: tgl.trim() }).eq('id', item.id);
+        } else {
+          item.nama = nama.trim();
+          item.biaya = biaya;
+          item.tanggal_berakhir = tgl.trim();
+          saveLocalSubs();
+        }
+        await loadLangganan();
+      } else if (btn.classList.contains('hapus-sub')) {
+        if (langgananUsesCloud && db) {
+          await db.from('langganan_berbayar').delete().eq('id', item.id);
+        } else {
+          langgananList = langgananList.filter((x) => String(x.id) !== String(id));
+          saveLocalSubs();
+        }
+        await loadLangganan();
+      }
+    });
+
     $('filter-bulan').addEventListener('change', renderPengeluaran);
     $('filter-kategori').addEventListener('change', renderPengeluaran);
 
     $('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ akun: akunList, pengeluaran_harian: pengeluaranList }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({
+        akun: akunList,
+        pengeluaran_harian: pengeluaranList,
+        langganan_berbayar: langgananList
+      }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `keuangan-${todayISO()}.json`; a.click();
@@ -1008,6 +1216,7 @@
           const data = JSON.parse(String(r.result));
           const akunRows = Array.isArray(data) ? data : (data.akun || []);
           const keluarRows = data.pengeluaran_harian || [];
+          const subRows = data.langganan_berbayar || [];
           const existing = new Set(akunList.map((a) => `${a.nama}|${a.kategori}`));
           const insertAkun = akunRows.filter((a) => !existing.has(`${a.nama}|${a.kategori}`)).map((a) => ({
             nama: String(a.nama), kategori: String(a.kategori), saldo: Number(a.saldo) || 0, user_id: currentUser.id
@@ -1016,6 +1225,27 @@
           if (keluarRows.length) await db.from('pengeluaran_harian').insert(keluarRows.map((p) => ({
             tanggal: p.tanggal || todayISO(), keterangan: String(p.keterangan), kategori: String(p.kategori || 'Lainnya'), nominal: Number(p.nominal) || 0, user_id: currentUser.id
           })));
+          if (subRows.length) {
+            const mappedSubs = subRows.map((s) => ({
+              nama: String(s.nama),
+              biaya: Number(s.biaya) || 0,
+              tanggal_berakhir: s.tanggal_berakhir || addMonthsISO(todayISO(), 1),
+              siklus: s.siklus || 'Bulanan',
+              aktif: s.aktif !== false,
+              user_id: currentUser.id
+            }));
+            if (langgananUsesCloud) {
+              const { error } = await db.from('langganan_berbayar').insert(mappedSubs);
+              if (error) {
+                langgananUsesCloud = false;
+                langgananList = [...langgananList, ...mappedSubs.map((m, idx) => ({ ...m, id: Date.now() + idx }))];
+                saveLocalSubs();
+              }
+            } else {
+              langgananList = [...langgananList, ...mappedSubs.map((m, idx) => ({ ...m, id: Date.now() + idx }))];
+              saveLocalSubs();
+            }
+          }
           await loadAll();
           alert('Impor selesai.');
         } catch { alert('JSON tidak valid.'); } finally { e.target.value = ''; }
@@ -1032,7 +1262,7 @@
         $('btn-logout').classList.toggle('hidden', !currentUser);
         $('info-user').textContent = currentUser ? `Login sebagai ${currentUser.email}` : 'Silakan masuk';
         if (currentUser) await loadAll();
-        else { akunList = []; pengeluaranList = []; renderAkun(); renderPengeluaran(); }
+        else { akunList = []; pengeluaranList = []; langgananList = []; renderAkun(); renderPengeluaran(); renderLangganan(); }
       });
     }
   </script>
