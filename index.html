@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NexusWealth — Dashboard Keuangan Pribadi</title>
+  <link id="pwa-manifest" rel="manifest" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -36,7 +40,7 @@
       min-height: 100vh;
     }
 
-    header, main { max-width: 880px; margin: 0 auto; }
+    header, main { max-width: 920px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -176,8 +180,16 @@
 
     #form-pengeluaran {
       display: grid;
-      grid-template-columns: 0.9fr 1.3fr 1fr 1fr auto;
-      gap: 12px;
+      grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .auth-grid {
@@ -187,8 +199,16 @@
       margin-top: 10px;
     }
 
-    @media (max-width: 780px) {
-      #form-akun, #form-pengeluaran, .auth-grid { grid-template-columns: 1fr; }
+    .auth-sub {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 820px) {
+      #form-akun, #form-pengeluaran, .filter-bar, .auth-grid { grid-template-columns: 1fr; }
     }
 
     input, select {
@@ -233,7 +253,7 @@
       color: #bae6fd;
     }
 
-    #btn-simpan, #btn-simpan-keluar, #btn-login {
+    #btn-simpan, #btn-simpan-keluar, #btn-login, #btn-simpan-password {
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
       color: #ffffff;
     }
@@ -271,9 +291,15 @@
       border-radius: 6px;
     }
 
+    .badge-akun {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
     .tgl-text { font-size: 0.76rem; color: var(--text-muted); }
 
-    .aksi-row { display: flex; align-items: center; gap: 10px; }
+    .aksi-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .saldo-aset { color: #34d399; font-weight: 700; font-variant-numeric: tabular-nums; }
     .saldo-utang { color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -316,6 +342,17 @@
     .rekap-hari-item span { display: block; font-size: 0.78rem; color: var(--text-muted); }
     .rekap-hari-item strong { font-size: 1rem; color: #fda4af; font-variant-numeric: tabular-nums; }
 
+    .checkbox-potong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .checkbox-potong input { width: auto; }
+
     .hidden { display: none; }
     .info-kecil { color: var(--text-muted); font-size: 0.85rem; }
   </style>
@@ -332,6 +369,7 @@
         <span id="label-status">Cloud Supabase</span>
       </div>
       <button type="button" id="btn-blur" class="btn-ghost">Blur Saldo: OFF</button>
+      <button type="button" id="btn-install" class="btn-ghost hidden">Pasang di HP</button>
       <button type="button" id="btn-export" class="btn-ghost">Unduh Data</button>
       <button type="button" id="btn-import" class="btn-ghost">Unggah Data</button>
       <button type="button" id="btn-logout" class="btn-ghost hidden">Keluar</button>
@@ -340,6 +378,16 @@
   </header>
 
   <main>
+    <section class="panel hidden" id="recovery-section">
+      <h2>Buat Password Baru</h2>
+      <p class="info-kecil">Masukkan password baru untuk akunmu.</p>
+      <div class="auth-sub">
+        <input type="password" id="new-password-input" placeholder="Password baru (min. 6 karakter)" style="max-width:320px;" />
+        <button type="button" id="btn-simpan-password">Simpan Password</button>
+      </div>
+      <p class="info-kecil" id="recovery-pesan" style="margin-top:10px;"></p>
+    </section>
+
     <section class="panel" id="auth-section">
       <h2>Masuk atau Buat Akun Keuangan</h2>
       <p class="info-kecil">Gunakan email & password pribadi agar saldo dan pengeluaranmu otomatis sama di HP & laptop.</p>
@@ -349,7 +397,10 @@
         <button type="button" id="btn-login">Masuk</button>
         <button type="button" id="btn-daftar">Daftar</button>
       </div>
-      <p class="info-kecil" id="auth-pesan" style="margin-top:10px;"></p>
+      <div class="auth-sub">
+        <button type="button" id="btn-lupa-password" class="btn-ghost">Lupa Password?</button>
+        <span class="info-kecil" id="auth-pesan"></span>
+      </div>
     </section>
 
     <div id="app-section" class="hidden">
@@ -358,7 +409,6 @@
         <button type="button" class="tab-btn" data-tab="pengeluaran">Pengeluaran Harian</button>
       </nav>
 
-      <!-- TAB 1: ASET & UTANG -->
       <section id="tab-aset">
         <div class="grid-3">
           <div class="card-stat card-aset">
@@ -398,7 +448,6 @@
         </div>
       </section>
 
-      <!-- TAB 2: PENGELUARAN HARIAN -->
       <section id="tab-pengeluaran" class="hidden">
         <div class="grid-3">
           <div class="card-stat card-utang">
@@ -419,7 +468,7 @@
           <h2>Catat Pengeluaran Harian</h2>
           <form id="form-pengeluaran">
             <input type="date" id="tgl-keluar" required />
-            <input type="text" id="ket-keluar" placeholder="Keterangan (mis: Makan siang, Bensin)" required />
+            <input type="text" id="ket-keluar" placeholder="Keterangan (mis: Makan siang)" required />
             <select id="kat-keluar">
               <option value="Makan & Minum">Makan & Minum</option>
               <option value="Transportasi">Transportasi</option>
@@ -428,15 +477,36 @@
               <option value="Kesehatan">Kesehatan</option>
               <option value="Lainnya">Lainnya</option>
             </select>
+            <select id="akun-keluar">
+              <option value="">Sumber dana (opsional)</option>
+            </select>
             <input type="number" id="nominal-keluar" placeholder="Nominal (Rp)" min="1" step="any" required />
             <button id="btn-simpan-keluar" type="submit">Catat</button>
           </form>
+          <label class="checkbox-potong">
+            <input type="checkbox" id="potong-saldo-otomatis" checked />
+            Otomatis kurangi saldo akun sumber dana saat mencatat (dan kembalikan saat dihapus)
+          </label>
         </div>
 
         <div class="panel">
           <h2>Rekap Per Tanggal (7 Hari Terakhir)</h2>
           <div id="rekap-harian" class="rekap-hari-grid"></div>
-          <h2>Riwayat Pengeluaran</h2>
+
+          <h2>Filter & Riwayat Pengeluaran</h2>
+          <div class="filter-bar">
+            <input type="month" id="filter-bulan" />
+            <select id="filter-kategori">
+              <option value="">Semua Kategori</option>
+              <option value="Makan & Minum">Makan & Minum</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Tagihan">Tagihan</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <button type="button" id="btn-reset-filter" class="btn-ghost">Reset</button>
+          </div>
           <ul id="daftar-pengeluaran" class="list-data"></ul>
         </div>
       </section>
@@ -449,374 +519,42 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='#070b14'/><circle cx='64' cy='64' r='36' fill='#0ea5e9'/><text x='64' y='77' font-size='44' text-anchor='middle' fill='#fff' font-family='sans-serif'>Rp</text></svg>`;
+      const manifest = {
+        name: 'NexusWealth Keuangan',
+        short_name: 'Keuangan',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#070b14',
+        theme_color: '#070b14',
+        icons: [{ src: `data:image/svg+xml;utf8,${encodeURIComponent(iconSvg)}`, sizes: '128x128', type: 'image/svg+xml' }]
+      };
+      const link = document.getElementById('pwa-manifest');
+      if (link) link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+    })();
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btn-install');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.classList.remove('hidden');
+    });
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.classList.add('hidden');
+    });
+
+    const recoverySection = document.getElementById('recovery-section');
+    const newPasswordInput = document.getElementById('new-password-input');
+    const btnSimpanPassword = document.getElementById('btn-simpan-password');
+    const recoveryPesan = document.getElementById('recovery-pesan');
+
     const authSection = document.getElementById('auth-section');
     const appSection = document.getElementById('app-section');
     const emailInput = document.getElementById('email-input');
-    const passwordInput = document.getElementById('password-input');
-    const authPesan = document.getElementById('auth-pesan');
-    const infoUser = document.getElementById('info-user');
-    const btnLogin = document.getElementById('btn-login');
-    const btnDaftar = document.getElementById('btn-daftar');
-    const btnLogout = document.getElementById('btn-logout');
-    const btnBlur = document.getElementById('btn-blur');
-
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabAset = document.getElementById('tab-aset');
-    const tabPengeluaran = document.getElementById('tab-pengeluaran');
-
-    const formAkun = document.getElementById('form-akun');
-    const namaInput = document.getElementById('nama-akun');
-    const kategoriInput = document.getElementById('kategori-akun');
-    const saldoInput = document.getElementById('saldo-akun');
-    const daftarAkunEl = document.getElementById('daftar-akun');
-    const totalAsetEl = document.getElementById('total-aset');
-    const totalUtangEl = document.getElementById('total-utang');
-    const kekayaanBersihEl = document.getElementById('kekayaan-bersih');
-
-    const formKeluar = document.getElementById('form-pengeluaran');
-    const tglKeluarInput = document.getElementById('tgl-keluar');
-    const ketKeluarInput = document.getElementById('ket-keluar');
-    const katKeluarInput = document.getElementById('kat-keluar');
-    const nominalKeluarInput = document.getElementById('nominal-keluar');
-    const daftarKeluarEl = document.getElementById('daftar-pengeluaran');
-    const rekapHarianEl = document.getElementById('rekap-harian');
-    const keluarHariIniEl = document.getElementById('keluar-hari-ini');
-    const keluarBulanIniEl = document.getElementById('keluar-bulan-ini');
-    const rataHariIniEl = document.getElementById('rata-hari-ini');
-
-    const btnExport = document.getElementById('btn-export');
-    const btnImport = document.getElementById('btn-import');
-    const inputImport = document.getElementById('input-import');
-
-    let akunList = [];
-    let pengeluaranList = [];
-    let currentUser = null;
-    let isBlur = localStorage.getItem('blur_saldo') === '1';
-
-    function todayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    tglKeluarInput.value = todayISO();
-
-    function formatRupiah(angka) {
-      return new Intl.NumberFormat('id-ID', {
-        style: 'currency', currency: 'IDR', maximumFractionDigits: 0
-      }).format(angka);
-    }
-
-    function terapkanBlur() {
-      btnBlur.textContent = isBlur ? 'Blur Saldo: ON' : 'Blur Saldo: OFF';
-      btnBlur.classList.toggle('active-blur', isBlur);
-      document.querySelectorAll('.nominal-sensitif').forEach((el) => {
-        el.classList.toggle('blur-saldo', isBlur);
-      });
-    }
-
-    btnBlur.addEventListener('click', () => {
-      isBlur = !isBlur;
-      localStorage.setItem('blur_saldo', isBlur ? '1' : '0');
-      terapkanBlur();
-    });
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.tab;
-        tabAset.classList.toggle('hidden', target !== 'aset');
-        tabPengeluaran.classList.toggle('hidden', target !== 'pengeluaran');
-      });
-    });
-
-    function renderAkun() {
-      let totalAset = 0;
-      let totalUtang = 0;
-      daftarAkunEl.innerHTML = '';
-
-      if (akunList.length === 0) {
-        daftarAkunEl.innerHTML = '<li style="color:#64748b; padding:12px 0; text-align:center;">Belum ada akun tercatat.</li>';
-      }
-
-      akunList.forEach((item) => {
-        const isUtang = item.kategori === 'Utang';
-        if (isUtang) totalUtang += Number(item.saldo);
-        else totalAset += Number(item.saldo);
-
-        const li = document.createElement('li');
-        li.className = 'item-row';
-        li.innerHTML = `
-          <div class="meta-row">
-            <strong>${item.nama}</strong>
-            <div class="sub-meta"><span class="badge">${item.kategori}</span></div>
-          </div>
-          <div class="aksi-row">
-            <span class="nominal-sensitif ${isUtang ? 'saldo-utang' : 'saldo-aset'}">${formatRupiah(item.saldo)}</span>
-            <button type="button" class="btn-edit" data-id="${item.id}">Edit</button>
-            <button type="button" class="btn-hapus" data-id="${item.id}">Hapus</button>
-          </div>
-        `;
-        daftarAkunEl.appendChild(li);
-      });
-
-      totalAsetEl.textContent = formatRupiah(totalAset);
-      totalUtangEl.textContent = formatRupiah(totalUtang);
-      kekayaanBersihEl.textContent = formatRupiah(totalAset - totalUtang);
-      terapkanBlur();
-    }
-
-    function renderPengeluaran() {
-      const hariIni = todayISO();
-      const prefixBulan = hariIni.slice(0, 7);
-
-      let totalHari = 0;
-      let totalBulan = 0;
-      const perTanggal = {};
-
-      pengeluaranList.forEach((item) => {
-        const nom = Number(item.nominal) || 0;
-        const tgl = item.tanggal;
-        if (tgl === hariIni) totalHari += nom;
-        if (tgl.startsWith(prefixBulan)) totalBulan += nom;
-        perTanggal[tgl] = (perTanggal[tgl] || 0) + nom;
-      });
-
-      const tanggalUnikBulan = Object.keys(perTanggal).filter((t) => t.startsWith(prefixBulan)).length;
-      const rataHari = tanggalUnikBulan > 0 ? totalBulan / tanggalUnikBulan : 0;
-
-      keluarHariIniEl.textContent = formatRupiah(totalHari);
-      keluarBulanIniEl.textContent = formatRupiah(totalBulan);
-      rataHariIniEl.textContent = formatRupiah(rataHari);
-
-      const tanggalTerbaru = Object.keys(perTanggal).sort((a, b) => b.localeCompare(a)).slice(0, 7);
-      rekapHarianEl.innerHTML = '';
-      if (tanggalTerbaru.length === 0) {
-        rekapHarianEl.innerHTML = '<div class="info-kecil">Belum ada rekap tanggal.</div>';
-      } else {
-        tanggalTerbaru.forEach((tgl) => {
-          const box = document.createElement('div');
-          box.className = 'rekap-hari-item';
-          box.innerHTML = `
-            <span>${tgl === hariIni ? `${tgl} (Hari ini)` : tgl}</span>
-            <strong class="nominal-sensitif">${formatRupiah(perTanggal[tgl])}</strong>
-          `;
-          rekapHarianEl.appendChild(box);
-        });
-      }
-
-      daftarKeluarEl.innerHTML = '';
-      if (pengeluaranList.length === 0) {
-        daftarKeluarEl.innerHTML = '<li style="color:#64748b; padding:12px 0; text-align:center;">Belum ada pengeluaran tercatat.</li>';
-      } else {
-        pengeluaranList.forEach((item) => {
-          const li = document.createElement('li');
-          li.className = 'item-row';
-          li.innerHTML = `
-            <div class="meta-row">
-              <strong>${item.keterangan}</strong>
-              <div class="sub-meta">
-                <span class="badge">${item.kategori}</span>
-                <span class="tgl-text">${item.tanggal}</span>
-              </div>
-            </div>
-            <div class="aksi-row">
-              <span class="nominal-sensitif saldo-utang">${formatRupiah(item.nominal)}</span>
-              <button type="button" class="btn-hapus-keluar btn-hapus" data-id="${item.id}">Hapus</button>
-            </div>
-          `;
-          daftarKeluarEl.appendChild(li);
-        });
-      }
-
-      terapkanBlur();
-    }
-
-    async function muatSemua() {
-      const [resAkun, resKeluar] = await Promise.all([
-        db.from('akun_keuangan').select('*').order('id', { ascending: true }),
-        db.from('pengeluaran_harian').select('*').order('tanggal', { ascending: false }).order('id', { ascending: false })
-      ]);
-
-      if (resAkun.error) alert('Gagal memuat akun: ' + resAkun.error.message);
-      else akunList = resAkun.data || [];
-
-      if (resKeluar.error) alert('Gagal memuat pengeluaran: ' + resKeluar.error.message);
-      else pengeluaranList = resKeluar.data || [];
-
-      renderAkun();
-      renderPengeluaran();
-    }
-
-    btnDaftar.addEventListener('click', async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      authPesan.textContent = 'Mendaftarkan akun...';
-      const { error } = await db.auth.signUp({ email, password });
-      authPesan.textContent = error ? 'Gagal daftar: ' + error.message : 'Berhasil! Cek email jika perlu konfirmasi, lalu klik Masuk.';
-    });
-
-    btnLogin.addEventListener('click', async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      authPesan.textContent = 'Sedang masuk...';
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      authPesan.textContent = error ? 'Gagal masuk: ' + error.message : '';
-    });
-
-    btnLogout.addEventListener('click', async () => {
-      await db.auth.signOut();
-    });
-
-    formAkun.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const nama = namaInput.value.trim();
-      const kategori = kategoriInput.value;
-      const saldo = Number(saldoInput.value);
-      if (!nama || Number.isNaN(saldo) || saldo < 0) return;
-
-      const { error } = await db.from('akun_keuangan').insert({
-        nama, kategori, saldo, user_id: currentUser.id
-      });
-      if (error) return alert('Gagal menyimpan: ' + error.message);
-
-      formAkun.reset();
-      await muatSemua();
-    });
-
-    daftarAkunEl.addEventListener('click', async (e) => {
-      const btnEdit = e.target.closest('.btn-edit');
-      if (btnEdit) {
-        const id = Number(btnEdit.dataset.id);
-        const item = akunList.find((a) => a.id === id);
-        if (!item) return;
-        const inputBaru = prompt(`Update saldo untuk ${item.nama}:`, item.saldo);
-        if (inputBaru === null) return;
-        const saldoBaru = Number(inputBaru);
-        if (Number.isNaN(saldoBaru) || saldoBaru < 0) return alert('Angka tidak valid.');
-        const { error } = await db.from('akun_keuangan').update({ saldo: saldoBaru }).eq('id', id);
-        if (error) alert('Gagal update: ' + error.message);
-        else await muatSemua();
-        return;
-      }
-
-      const btnHapus = e.target.closest('.btn-hapus');
-      if (btnHapus) {
-        const id = Number(btnHapus.dataset.id);
-        const { error } = await db.from('akun_keuangan').delete().eq('id', id);
-        if (error) alert('Gagal hapus: ' + error.message);
-        else await muatSemua();
-      }
-    });
-
-    formKeluar.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const tanggal = tglKeluarInput.value || todayISO();
-      const keterangan = ketKeluarInput.value.trim();
-      const kategori = katKeluarInput.value;
-      const nominal = Number(nominalKeluarInput.value);
-      if (!keterangan || Number.isNaN(nominal) || nominal <= 0) return;
-
-      const { error } = await db.from('pengeluaran_harian').insert({
-        tanggal, keterangan, kategori, nominal, user_id: currentUser.id
-      });
-      if (error) return alert('Gagal mencatat pengeluaran: ' + error.message);
-
-      ketKeluarInput.value = '';
-      nominalKeluarInput.value = '';
-      ketKeluarInput.focus();
-      await muatSemua();
-    });
-
-    daftarKeluarEl.addEventListener('click', async (e) => {
-      const btnHapus = e.target.closest('.btn-hapus-keluar');
-      if (!btnHapus) return;
-      const id = Number(btnHapus.dataset.id);
-      const { error } = await db.from('pengeluaran_harian').delete().eq('id', id);
-      if (error) alert('Gagal hapus: ' + error.message);
-      else await muatSemua();
-    });
-
-    btnExport.addEventListener('click', () => {
-      const payload = { akun: akunList, pengeluaran_harian: pengeluaranList };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `cadangan-keuangan-${todayISO()}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    });
-
-    btnImport.addEventListener('click', () => inputImport.click());
-    inputImport.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !currentUser) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          const rowsAkun = Array.isArray(parsed) ? parsed : (parsed.akun || []);
-          const rowsKeluar = parsed.pengeluaran_harian || [];
-
-          if (rowsAkun.length > 0) {
-            const payloadAkun = rowsAkun.map((item) => ({
-              nama: String(item.nama),
-              kategori: String(item.kategori),
-              saldo: Number(item.saldo) || 0,
-              user_id: currentUser.id
-            }));
-            const { error } = await db.from('akun_keuangan').insert(payloadAkun);
-            if (error) return alert('Gagal impor akun: ' + error.message);
-          }
-
-          if (rowsKeluar.length > 0) {
-            const payloadKeluar = rowsKeluar.map((item) => ({
-              tanggal: item.tanggal || todayISO(),
-              keterangan: String(item.keterangan),
-              kategori: String(item.kategori || 'Lainnya'),
-              nominal: Number(item.nominal) || 0,
-              user_id: currentUser.id
-            }));
-            const { error } = await db.from('pengeluaran_harian').insert(payloadKeluar);
-            if (error) return alert('Gagal impor pengeluaran: ' + error.message);
-          }
-
-          await muatSemua();
-          alert('Impor selesai.');
-        } catch {
-          alert('Gagal membaca file JSON.');
-        } finally {
-          inputImport.value = '';
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    db.auth.onAuthStateChange(async (_event, session) => {
-      currentUser = session?.user || null;
-      if (currentUser) {
-        authSection.classList.add('hidden');
-        appSection.classList.remove('hidden');
-        btnLogout.classList.remove('hidden');
-        infoUser.textContent = `Login sebagai ${currentUser.email}`;
-        await muatSemua();
-      } else {
-        authSection.classList.remove('hidden');
-        appSection.classList.add('hidden');
-        btnLogout.classList.add('hidden');
-        infoUser.textContent = 'Silakan masuk untuk menyinkronkan data';
-        akunList = [];
-        pengeluaranList = [];
-        renderAkun();
-        renderPengeluaran();
-      }
-    });
-  </script>
-</body>
-</html>
+    const passwordInput
