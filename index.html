@@ -111,8 +111,8 @@
 
     h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
 
-    #form-akun { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 10px; }
-    #form-pengeluaran { display: grid; grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1fr auto; gap: 10px; }
+    #form-akun { display: grid; grid-template-columns: 1.2fr 1fr 1.15fr auto; gap: 10px; align-items: start; }
+    #form-pengeluaran { display: grid; grid-template-columns: 0.9fr 1.2fr 1fr 1fr 1.15fr auto; gap: 10px; align-items: start; }
     .filter-bar {
       display: grid;
       grid-template-columns: 1fr 1fr auto auto;
@@ -125,6 +125,15 @@
       #form-akun, #form-pengeluaran, .filter-bar, .auth-grid { grid-template-columns: 1fr; }
     }
 
+    .money-field { display: flex; flex-direction: column; gap: 4px; }
+    .money-hint {
+      font-size: 0.72rem;
+      color: #7dd3fc;
+      min-height: 16px;
+      padding-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
     input, select {
       background: rgba(15, 23, 42, 0.85);
       color: var(--text-primary);
@@ -133,6 +142,12 @@
       padding: 10px 13px;
       font-size: 0.92rem;
       width: 100%;
+    }
+
+    .input-money {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
     }
 
     select option { background: #0f172a; color: var(--text-primary); }
@@ -424,7 +439,10 @@
               <option value="Piutang">Piutang</option>
               <option value="Utang">Utang</option>
             </select>
-            <input type="number" id="saldo-akun" placeholder="Saldo (Rp)" min="0" step="any" required />
+            <div class="money-field">
+              <input type="text" id="saldo-akun" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
+              <span class="money-hint" id="hint-saldo-akun"></span>
+            </div>
             <button type="submit" class="btn-primary">Simpan</button>
           </form>
         </div>
@@ -456,7 +474,10 @@
               <option value="Lainnya">Lainnya</option>
             </select>
             <select id="akun-keluar"><option value="">Sumber dana (opsional)</option></select>
-            <input type="number" id="nominal-keluar" placeholder="Nominal (Rp)" min="1" step="any" required />
+            <div class="money-field">
+              <input type="text" id="nominal-keluar" class="input-money" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
+              <span class="money-hint" id="hint-nominal-keluar"></span>
+            </div>
             <button type="submit" class="btn-primary">Catat</button>
           </form>
           <label class="checkbox-potong">
@@ -518,7 +539,6 @@
     let isBlur = false;
     try { isBlur = localStorage.getItem('blur_saldo') === '1'; } catch {}
 
-    // Menyimpan status buka/tutup manual per tanggal (key: YYYY-MM-DD, value: boolean)
     const manualDateState = new Map();
 
     const todayISO = () => {
@@ -529,6 +549,46 @@
     const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
       style: 'currency', currency: 'IDR', maximumFractionDigits: 0
     }).format(Number(n) || 0);
+
+    const fmtDigits = (n) => new Intl.NumberFormat('id-ID', {
+      maximumFractionDigits: 0
+    }).format(Number(n) || 0);
+
+    function parseRupiahInput(val) {
+      const digits = String(val ?? '').replace(/\D+/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function describeMagnitude(n) {
+      if (!n) return '';
+      const digits = String(Math.floor(n)).length;
+      let label = '';
+      if (n >= 1e12) label = `${(n / 1e12).toFixed(2).replace('.', ',')} triliun`;
+      else if (n >= 1e9) label = `${(n / 1e9).toFixed(2).replace('.', ',')} miliar`;
+      else if (n >= 1e6) label = `${(n / 1e6).toFixed(2).replace('.', ',')} juta`;
+      else if (n >= 1e3) label = `${(n / 1e3).toFixed(0)} ribu`;
+      return label ? `${label} • ${digits} digit` : `${digits} digit`;
+    }
+
+    function setMoneyInputValue(inputEl, hintEl, amount) {
+      const num = Math.max(0, Number(amount) || 0);
+      inputEl.value = num ? `Rp ${fmtDigits(num)}` : '';
+      if (hintEl) hintEl.textContent = num ? describeMagnitude(num) : '';
+    }
+
+    function attachRupiahInput(inputEl, hintEl) {
+      const sync = () => {
+        const num = parseRupiahInput(inputEl.value);
+        inputEl.value = num ? `Rp ${fmtDigits(num)}` : '';
+        if (hintEl) hintEl.textContent = num ? describeMagnitude(num) : '';
+      };
+      inputEl.addEventListener('input', sync);
+      inputEl.addEventListener('focus', sync);
+      inputEl.addEventListener('blur', sync);
+    }
+
+    attachRupiahInput($('saldo-akun'), $('hint-saldo-akun'));
+    attachRupiahInput($('nominal-keluar'), $('hint-nominal-keluar'));
 
     const esc = (s) => String(s ?? '')
       .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -633,7 +693,6 @@
 
     function isDateExpanded(tgl, today) {
       if (manualDateState.has(tgl)) return manualDateState.get(tgl);
-      // Default: hari ini terbuka, tanggal yang sudah lewat (atau berbeda dari hari ini) di-minimize
       return tgl === today;
     }
 
@@ -844,30 +903,34 @@
     $('form-akun').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!db || !currentUser) return;
+      const saldo = parseRupiahInput($('saldo-akun').value);
       const { error } = await db.from('akun_keuangan').insert({
         nama: $('nama-akun').value.trim(),
         kategori: $('kategori-akun').value,
-        saldo: Number($('saldo-akun').value) || 0,
+        saldo,
         user_id: currentUser.id
       });
       if (error) return alert('Gagal simpan: ' + error.message);
-      e.target.reset();
+      $('nama-akun').value = '';
+      setMoneyInputValue($('saldo-akun'), $('hint-saldo-akun'), 0);
       await loadAll();
     });
 
     $('daftar-akun').addEventListener('click', async (e) => {
       if (!db) return;
-      const id = Number(e.target.dataset.id);
-      if (e.target.classList.contains('edit-akun')) {
+      const btn = e.target.closest('.edit-akun, .hapus-akun');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.classList.contains('edit-akun')) {
         const item = akunList.find((x) => Number(x.id) === id);
         if (!item) return;
-        const val = prompt(`Saldo baru untuk ${item.nama}:`, item.saldo);
+        const val = prompt(`Saldo baru untuk ${item.nama} (boleh pakai titik / Rp):`, fmtRp(item.saldo));
         if (val === null) return;
-        const num = Number(val);
+        const num = parseRupiahInput(val);
         if (Number.isNaN(num) || num < 0) return alert('Angka tidak valid.');
         const { error } = await db.from('akun_keuangan').update({ saldo: num }).eq('id', id);
         if (error) alert(error.message); else await loadAll();
-      } else if (e.target.classList.contains('hapus-akun')) {
+      } else if (btn.classList.contains('hapus-akun')) {
         const { error } = await db.from('akun_keuangan').delete().eq('id', id);
         if (error) alert(error.message); else await loadAll();
       }
@@ -878,7 +941,8 @@
       if (!db || !currentUser) return;
       const tgl = $('tgl-keluar').value || todayISO();
       const akunId = $('akun-keluar').value ? Number($('akun-keluar').value) : null;
-      const nominal = Number($('nominal-keluar').value);
+      const nominal = parseRupiahInput($('nominal-keluar').value);
+      if (!nominal || nominal <= 0) return alert('Nominal harus lebih dari 0.');
       const { error } = await db.from('pengeluaran_harian').insert({
         tanggal: tgl,
         keterangan: $('ket-keluar').value.trim(),
@@ -891,7 +955,7 @@
       if ($('potong-saldo-otomatis').checked && akunId) await adjustAkun(akunId, nominal);
       manualDateState.set(tgl, true);
       $('ket-keluar').value = '';
-      $('nominal-keluar').value = '';
+      setMoneyInputValue($('nominal-keluar'), $('hint-nominal-keluar'), 0);
       await loadAll();
     });
 
@@ -906,7 +970,9 @@
       if (btn.classList.contains('edit-keluar')) {
         const ket = prompt('Keterangan:', item.keterangan);
         if (!ket?.trim()) return;
-        const nom = Number(prompt('Nominal:', item.nominal));
+        const rawNom = prompt('Nominal (boleh pakai titik / Rp):', fmtRp(item.nominal));
+        if (rawNom === null) return;
+        const nom = parseRupiahInput(rawNom);
         if (Number.isNaN(nom) || nom <= 0) return alert('Nominal tidak valid.');
         const tgl = prompt('Tanggal (YYYY-MM-DD):', item.tanggal) || item.tanggal;
         const { error } = await db.from('pengeluaran_harian').update({ keterangan: ket.trim(), nominal: nom, tanggal: tgl.trim() }).eq('id', id);
