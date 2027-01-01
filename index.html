@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NexusWealth — Dashboard Keuangan Pribadi</title>
@@ -392,8 +393,8 @@
       <h2>Masuk atau Buat Akun Keuangan</h2>
       <p class="info-kecil">Gunakan email & password pribadi agar saldo dan pengeluaranmu otomatis sama di HP & laptop.</p>
       <div class="auth-grid">
-        <input type="email" id="email-input" placeholder="Email kamu" />
-        <input type="password" id="password-input" placeholder="Password (min. 6 karakter)" />
+        <input type="email" id="email-input" placeholder="Email kamu" autocomplete="email" />
+        <input type="password" id="password-input" placeholder="Password (min. 6 karakter)" autocomplete="current-password" />
         <button type="button" id="btn-login">Masuk</button>
         <button type="button" id="btn-daftar">Daftar</button>
       </div>
@@ -517,38 +518,6 @@
     const SUPABASE_URL = 'https://lkbvfdjbtpowzqcsgzzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_sPYcWGFOkl4mpTx-fOqYFA_UsJctioj';
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='#070b14'/><circle cx='64' cy='64' r='36' fill='#0ea5e9'/><text x='64' y='77' font-size='44' text-anchor='middle' fill='#fff' font-family='sans-serif'>Rp</text></svg>`;
-      const manifest = {
-        name: 'NexusWealth Keuangan',
-        short_name: 'Keuangan',
-        start_url: './',
-        display: 'standalone',
-        background_color: '#070b14',
-        theme_color: '#070b14',
-        icons: [{ src: `data:image/svg+xml;utf8,${encodeURIComponent(iconSvg)}`, sizes: '128x128', type: 'image/svg+xml' }]
-      };
-      const link = document.getElementById('pwa-manifest');
-      if (link) link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-    })();
-
-    let deferredPrompt = null;
-    const btnInstall = document.getElementById('btn-install');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      btnInstall.classList.remove('hidden');
-    });
-    btnInstall.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      btnInstall.classList.add('hidden');
-    });
-
     const recoverySection = document.getElementById('recovery-section');
     const newPasswordInput = document.getElementById('new-password-input');
     const btnSimpanPassword = document.getElementById('btn-simpan-password');
@@ -557,4 +526,95 @@
     const authSection = document.getElementById('auth-section');
     const appSection = document.getElementById('app-section');
     const emailInput = document.getElementById('email-input');
-    const passwordInput
+    const passwordInput = document.getElementById('password-input');
+    const authPesan = document.getElementById('auth-pesan');
+    const infoUser = document.getElementById('info-user');
+    const btnLogin = document.getElementById('btn-login');
+    const btnDaftar = document.getElementById('btn-daftar');
+    const btnLupaPassword = document.getElementById('btn-lupa-password');
+    const btnLogout = document.getElementById('btn-logout');
+    const btnBlur = document.getElementById('btn-blur');
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabAset = document.getElementById('tab-aset');
+    const tabPengeluaran = document.getElementById('tab-pengeluaran');
+
+    const formAkun = document.getElementById('form-akun');
+    const namaInput = document.getElementById('nama-akun');
+    const kategoriInput = document.getElementById('kategori-akun');
+    const saldoInput = document.getElementById('saldo-akun');
+    const daftarAkunEl = document.getElementById('daftar-akun');
+    const totalAsetEl = document.getElementById('total-aset');
+    const totalUtangEl = document.getElementById('total-utang');
+    const kekayaanBersihEl = document.getElementById('kekayaan-bersih');
+
+    const formKeluar = document.getElementById('form-pengeluaran');
+    const tglKeluarInput = document.getElementById('tgl-keluar');
+    const ketKeluarInput = document.getElementById('ket-keluar');
+    const katKeluarInput = document.getElementById('kat-keluar');
+    const akunKeluarSelect = document.getElementById('akun-keluar');
+    const nominalKeluarInput = document.getElementById('nominal-keluar');
+    const potongSaldoCheckbox = document.getElementById('potong-saldo-otomatis');
+
+    const filterBulanInput = document.getElementById('filter-bulan');
+    const filterKategoriSelect = document.getElementById('filter-kategori');
+    const btnResetFilter = document.getElementById('btn-reset-filter');
+
+    const daftarKeluarEl = document.getElementById('daftar-pengeluaran');
+    const rekapHarianEl = document.getElementById('rekap-harian');
+    const keluarHariIniEl = document.getElementById('keluar-hari-ini');
+    const keluarBulanIniEl = document.getElementById('keluar-bulan-ini');
+    const rataHariIniEl = document.getElementById('rata-hari-ini');
+
+    const btnExport = document.getElementById('btn-export');
+    const btnImport = document.getElementById('btn-import');
+    const inputImport = document.getElementById('input-import');
+
+    let akunList = [];
+    let pengeluaranList = [];
+    let currentUser = null;
+    let isBlur = false;
+    try { isBlur = localStorage.getItem('blur_saldo') === '1'; } catch {}
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    if (tglKeluarInput) tglKeluarInput.value = todayISO();
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function escapeText(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function terapkanBlur() {
+      btnBlur.textContent = isBlur ? 'Blur Saldo: ON' : 'Blur Saldo: OFF';
+      btnBlur.classList.toggle('active-blur', isBlur);
+      document.querySelectorAll('.nominal-sensitif').forEach((el) => {
+        el.classList.toggle('blur-saldo', isBlur);
+      });
+    }
+
+    btnBlur.addEventListener('click', () => {
+      isBlur = !isBlur;
+      try { localStorage.setItem('blur_saldo', isBlur ? '1' : '0'); } catch {}
+      terapkanBlur();
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        btn.
